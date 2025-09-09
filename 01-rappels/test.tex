@@ -51,11 +51,12 @@
     \metroset{block=fill}
   % reference: Testing can be formal, too, M.C Gaudel
   \begin{block}{Définition}
-    Considérons un programme modélisé par une fonction totale $f(x) = y$
+    Considérons un programme modélisé par une fonction totale $P(x) = y$
     de type $I \rightarrow O$ (on suppose que la fonction termine).
-    Un test est défini par un tuple $T = (i,o_{attendu},f)$ tel que
+    Un test est défini par un tuple $t = (i,o_{attendu},P)$ tel que
     \begin{itemize}
-      \item $i \in I$
+      \item $i \in I$ et $o \in O$
+      \item Si $P(i) = o_{attendu}$, alors le test passe, sinon il échoue.
     \end{itemize}
   \end{block}
 \end{frame}
