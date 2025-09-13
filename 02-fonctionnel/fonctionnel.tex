@@ -160,7 +160,6 @@
 \begin{frame}[fragile]{Partionnement} \metroset{block=fill}
   Il arrive très souvent que pour deux ensembles d'entrée, on
   exécute quasiment les mêmes instructions dans notre programme.
-  \vspace{1em}
   \begin{itemize}
   \item[$\triangleright$] Une solution très simple : factoriser les
     cas de tests présentants des comportements homogènes.
@@ -171,10 +170,12 @@
     de $D$ est un ensemble $\{D_1,\,D_2\,\ldots D_n\}$ tel que:
     \begin{enumerate}
     \item $D_i \subseteq D$.
-    \item $\forall i \, \forall j, i \leq j \leq n \land i \neq j$, $D_i$ et $D_j$ sont disjoints.
-    \item $\{D_1,\,D_2,\,\ldots D_n\}$ est complet.
+    \item Pour $i \neq j$, $D_i$ et $D_j$ sont \textit{disjoints}.
+    \item $\{D_1,\,D_2,\,\ldots D_n\}$ est \textit{complet}.
     \end{enumerate}
   \end{block}
+  \alert{ \bf Hypothèse}: Tous les éléments de $D_i$ doivent
+  réagir de la même façon au test.
 
 \end{frame}
 
@@ -290,7 +291,7 @@
     (e.g., modes de fonctionnement)
   \item Ne permet pas toujours (en se basant sur la spécification)
     d'identifier des partitions liées à un traitement spécifique interne.
-  \end{itemize}  
+  \end{itemize}
 \end{frame}
 
 \begin{frame}[fragile]{Analyse aux limites} \metroset{block=fill}
@@ -299,7 +300,7 @@
   (e.g., pour la détection d'overflow).
   \vspace{2em}
   \begin{itemize}
-  \item[$\triangleright$] Dans ce cas, le partionnement est insuffisant,
+  \item[$\triangleright$] Dans ce cas, le partionnement par plage est insuffisant,
     car il est peu probable de sélectionner ces cas.
   \item[$\triangleright$] En pratique, on rajoute donc souvent des
     partitions ne contenant qu'une valeur pour les cas limites, c'est

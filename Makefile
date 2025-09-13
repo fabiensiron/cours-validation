@@ -5,7 +5,8 @@ LECTURES=00-introduction/introduction.pdf \
          04-generation-auto/auto.pdf \
          05-generation-aleatoire/aleatoire.pdf \
          06-interpretation-abstraite/abstrait.pdf \
-         07-distribution/distributed.pdf
+         07-distribution/distributed.pdf \
+         08-ia/ia.pdf
 
 all: $(LECTURES)
 
