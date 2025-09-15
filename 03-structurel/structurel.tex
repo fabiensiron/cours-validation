@@ -5,6 +5,8 @@
 \usepackage{preamble}
 \usepackage{tikz-3dplot}
 
+\setbeamercovered{transparent}
+
 \graphicspath{ {./img/} }
 
 \addbibresource{structurel.bib}
@@ -86,6 +88,10 @@
   \end{figure}
 \end{frame}
 
+\begin{frame}[fragile]{Motivation} \metroset{block=fill}
+  {\it Add a motivation example, the TimSort Python algorithm for instance. }
+\end{frame}
+
 \begin{frame}[fragile]{Objectifs du cours} \metroset{block=fill}
   Boîte blanche:
   \begin{itemize}
@@ -110,7 +116,522 @@
 
 \section{Graphes de Flot de Contrôle}
 
+\begin{frame}[fragile]{Graphes de Flot de Contrôle} \metroset{block=fill}
+  \begin{block}{Définition}
+    Un graphe de flot de contrôle (CFG) est un tuple
+    $\mathcal{G} = (\mathcal{N}, \mathcal{E}, n_{entry}, n_{exit})$ tel que:
+    \begin{itemize}
+    \item $\mathcal{N}$ est un ensemble de noeuds correspondant aux instructions
+    \item $\mathcal{E} \subseteq \mathcal{N} \times \mathcal{N}$ est l'ensemble des transitions
+      correspondant au flot du programme
+    \item $n_{entry} \in \mathcal{N}$ et $n_{exit \in \mathcal{N}}$ sont respectivement l'instruction d'entrée et de sortie du programme
+    \end{itemize}
+  \end{block}
+  \begin{columns}
+    \hspace{2em}
+    \column{0.5\textwidth}
+    \begin{minted}[frame=lines,
+framesep=2mm,
+baselinestretch=1.2,
+bgcolor=gray!20,
+fontsize=\footnotesize,
+linenos]{c}
+int main() {
+  int i = 3;
+  if (i > 0)
+    while (i) i--;
+  else
+    f(3);
+  return 0;
+}
+    \end{minted}
+    \column{0.5\textwidth} % some graph example
+    \centering
+    \begin{tikzpicture}[transform shape, scale=0.6]
+      \node[circle, draw,fill=gray!30, thick, minimum width=1cm] (s1) at (0, 0)
+           {{\scriptsize \verb|i := 3;| }};
+      \node[circle, draw,fill=gray!30, thick, minimum width=1cm] (s2) at (0, -2)
+           {{\scriptsize \verb|if i > 0| }};
+      \node[circle, draw,fill=gray!30, thick, minimum width=1cm] (s3) at (1, -4)
+           {{\scriptsize \verb|f(3)| }};
+      \node[circle, draw,fill=gray!30, thick, minimum width=1cm] (s4) at (-1, -4)
+           {{\scriptsize \verb|while i| }};
+      \node[circle, draw,fill=gray!30, thick, minimum width=1cm] (s5) at (-3, -4)
+           {{\scriptsize \verb|i--| }};
+      \node[circle, draw,fill=gray!30, thick, minimum width=1cm] (s6) at (0, -6)
+           {{\scriptsize \verb|ret 0| }};
+      \draw[->] (s1) -> (s2);
+      \draw[->] (s2) to[bend left] (s3);
+      \draw[->] (s2) to[bend right] (s4);
+      \draw[->] (s4) to[bend right] (s6);
+      \draw[->] (s4) to[bend left] (s5);
+      \draw[->] (s5) to[bend left] (s4);
+      \draw[->] (s3) to[bend left] (s6);
+    \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Graphes de Flot de Contrôle: Construction} \metroset{block=fill}
+  Traduction structurelle de l'arbre syntaxique:
+  \begin{itemize}
+  \item Si on arrive sur une instruction élémentaire, on construit
+    directement un noeud correspondant dans le CFG.
+  \item Sinon, pour chaque sous-instruction, on construit
+    récursivement les CFG des enfants. On connecte ensuite ces sous-CFG
+    en fonction du motif (séquence, condition \ldots)
+  \end{itemize}
+  \vspace{1em}
+  Considérons les éléments de grammaires clés d'un langage impératif:
+  \[
+  \begin{array}{rcl}
+    s   & ::=  & x \mathtt{:=} e \\
+        & \mid & s_1; \; s_2 \\
+        & \mid & \mathbf{if} \; e \; \mathbf{then} \; s_1 \; \mathbf{else} \; s_2 \\
+        & \mid & \mathbf{while} \; e \; \mathbf{do} \; s \\
+  \end{array}
+  \]
+\end{frame}
+
+\begin{frame}[fragile]{Graphes de Flot de Contrôle: construction} \metroset{block=fill}
+  \centering
+  \begin{tabular}{|l|l|c|}
+    \hline
+    Construction & Syntaxe & Motif du CFG \\
+    \hline
+    \uncover<1,5>{
+    Basic statement & $x \mathtt{:=} e$ &    
+    \begin{tikzpicture}[scale=0.6, transform shape]
+      \node[circle, draw,fill=gray!30, thick, minimum width=1cm] (s1) at (0, 0)
+           {{\scriptsize $x \mathtt{:=} e;$ }};
+      \draw[<-,thick] (s1) -- ++(-2, 0);
+      \draw[->,thick] (s1) -- ++(2, 0);
+    \end{tikzpicture}
+    }
+    \\
+    \uncover<2,5>{
+    Sequence statement & $s_1;\; s_2$ &
+    \begin{tikzpicture}[square/.style={regular polygon,regular polygon sides=4},
+        transform shape, scale=0.7]]
+      \node[square, draw,fill=white, thick, minimum width=1cm] (s1) at (0, 0)
+           {{\scriptsize $s_1$ }CFG};
+      \node[square, draw,fill=white, thick, minimum width=1cm] (s2) at (2, 0)
+           {{\scriptsize $s_2$ }CFG};
+
+      \draw[<-,thick] (s1) -- ++(-2, 0);
+      \draw[->,thick] (s1) -- (s2);
+      \draw[->,thick] (s2) -- ++(2, 0);
+    \end{tikzpicture}
+    }
+    \\
+    \uncover<3,5>{
+    Condition statement & $\mathbf{if}\; e \; \mathbf{then}\; s_1\;\mathbf{else}\; s_2$ &
+    \begin{tikzpicture}[square/.style={regular polygon,regular polygon sides=4},
+        transform shape, scale=0.7]
+      \node[circle, draw,fill=gray!30, thick, minimum width=1cm] (s1) at (0, 0)
+           {{\scriptsize $e ?$ }};
+      \node[square, draw,fill=white, thick, minimum width=1cm] (s2) at (2, 1)
+           {{\scriptsize $s_1$ }CFG};
+      \node[square, draw,fill=white, thick, minimum width=1cm] (s3) at (2, -1)
+           {{\scriptsize $s_2$ }CFG};
+      \node[circle, draw,fill=gray!30, thick, minimum width=1cm] (s4) at (4, 0)
+           {{\scriptsize $\mathtt{fi}$ }};
+
+      \draw[<-,thick] (s1) -- ++(-2, 0);
+      \draw[->,thick] (s1) -- (s2);
+      \draw[->,thick] (s1) -- (s3);
+      \draw[->,thick] (s2) -- (s4);
+      \draw[->,thick] (s3) -- (s4);
+      \draw[->,thick] (s4) -- ++(2, 0);
+    \end{tikzpicture}
+    }
+    \\
+    \uncover<4,5>{
+    Loop statement & $\mathbf{loop}\; e \; \mathbf{do}\; s$ &
+    \begin{tikzpicture}[square/.style={regular polygon,regular polygon sides=4},
+        transform shape, scale=0.7]
+      \node[circle, draw,fill=gray!30, thick, minimum width=1cm] (s1) at (0, 0)
+           {{\scriptsize $e ?$ }};
+      \node[square, draw,fill=white, thick, minimum width=1cm] (s2) at (2, -1)
+           {{\scriptsize $s$ }CFG};
+      \node[circle, draw,fill=gray!30, thick, minimum width=1cm] (s3) at (4, 0)
+           {{\scriptsize $\mathtt{fw}$ }};
+
+      \draw[<-,thick] (s1) -- ++(-2, 0);
+      \draw[->,thick] (s1) to[bend left] (s2);
+      \draw[->,thick] (s2) to[bend left] (s1);
+      \draw[->,thick] (s1) to[bend left] (s3);
+      \draw[->,thick] (s3) -- ++(2, 0);
+    \end{tikzpicture}
+    }
+    \\
+    \hline
+  \end{tabular}
+\end{frame}
+
+\begin{frame}[fragile]{Graphes de Flot de Contrôle: illustration} \metroset{block=fill}
+  \hspace{-2em}
+    \begin{columns}
+    \column{0.5\textwidth}
+    Construction d'un CFG pour le code suivant \footnotemark:
+
+    \begin{minted}[frame=lines,
+framesep=2mm,
+baselinestretch=1.2,
+bgcolor=gray!20,
+fontsize=\footnotesize,
+linenos]{c}
+int main() {
+  int i = 3;
+  if (i > 0)
+    while (i)
+      i--;
+  else
+    f(3);
+  return 0;
+}
+    \end{minted}
+    \column{0.5\textwidth} % some graph example
+    %\hspace{-1em}
+    %\centering
+    \begin{tikzpicture}[transform shape, scale=0.9,
+        square/.style={regular polygon,regular polygon sides=4}]
+      \only<1>{
+      \node[square, draw,fill=white, thick, minimum width=8cm] (c0) at (0, -4)
+           {{\scriptsize CFG}};
+      \draw[<-,thick] (c0.north) -- ++(0, 0.8);
+      \draw[->,thick] (c0.south) -- ++(0, -1.3);
+      }
+      \only<1->{
+      % transparent node to fix animation alignment
+      \node[square, minimum width=3cm]
+        (cx) at (-4, -4) {};
+      }
+      \only<2->{
+      \node[circle, draw,fill=gray!30, thick, minimum width=1cm] (s1) at (0, 0)
+           {{\scriptsize $i \mathtt{:=} 3$ }};
+      \node[circle, draw,fill=gray!30, thick, minimum width=1cm] (s6) at (0, -6)
+           {{\scriptsize $\mathbf{ret}\; 0$ }};
+      \draw[<-,thick] (s1) -- ++(0, 0.8);
+      \draw[->,thick] (s6) -- ++(0, -1);
+      }
+      \only<2>{
+      \node[square, draw,fill=white, thick, minimum width=5cm] (c1) at (0, -3)
+           {{\scriptsize CFG de la condition}};
+      \draw[->,thick] (s1) -> (c1);
+      \draw[->,thick] (c1) -> (s6);
+      }
+      \only<3->{
+      \node[circle, draw,fill=gray!30, thick, minimum width=1cm] (s2) at (0, -2)
+           {{\scriptsize $\mathtt{if}\; i > 0$ }};
+      \draw[->,thick] (s1) -> (s2);
+      }
+      \only<3>{
+      \node[square, draw,fill=white, thick, minimum width=3cm] (c3) at (2, -4)
+           {{\scriptsize CFG du \textit{else}}};
+      \draw[->,thick] (s2.east) to[bend left] (c3.north);
+      \draw[->,thick] (c3.south) to[bend left] (s6.east);
+      }
+      \only<3,4>{
+      \node[square, draw,fill=white, thick, minimum width=3cm] (c2) at (-2, -4)
+           {{\scriptsize CFG du \textit{then}}};
+      \draw[->,thick] (s2.west) to[bend right] (c2.north);
+      \draw[->,thick] (c2.south) to[bend right] (s6.west);
+      }
+      \only<4->{
+      \node[circle, draw,fill=gray!30, thick, minimum width=1cm] (s3) at (2, -4)
+           {{\scriptsize $f(3)$ }};
+      \draw[->,thick] (s2.east) to[bend left] (s3.north);
+      \draw[->,thick] (s3.south) to[bend left] (s6.east);
+      }
+      \only<5->{
+      \node[circle, draw,fill=gray!30, thick, minimum width=1cm] (s4) at (-1.5, -4)
+           {{\scriptsize $\mathtt{while}\; i$ }};
+      \draw[->,thick] (s2.west) to[bend right] (s4.north);
+      \draw[->,thick] (s4.south) to[bend right] (s6.west);
+      }
+      \only<5>{
+      \node[square, draw,fill=white, thick, minimum width=2cm, align=center]
+        (c2) at (-4, -4) {{\scriptsize CFG du}\\{ \scriptsize \textit{while}}};
+      \draw[->,thick] (s4) to[bend left] (c2);
+      \draw[->,thick] (c2) to[bend left] (s4);
+      }
+      \only<6->{
+      \node[circle, draw,fill=gray!30, thick, minimum width=1cm] (s5) at (-4, -4)
+           {{\scriptsize $i--$ }};
+      \draw[->,thick] (s4) to[bend left] (s5);
+      \draw[->,thick] (s5) to[bend left] (s4);
+      }
+    \end{tikzpicture}
+  \end{columns}
+  \footnotetext[1]{\textit{On omet les noeuds de fin de structure de contrôle pour la clarté}}
+
+\end{frame}
+
 \section{Critère de Couverture basé Flot de Contrôle}
+
+\begin{frame}[fragile]{Critères de couverture basé Flot de Contrôle} \metroset{block=fill}
+\end{frame}
+
+\begin{frame}[fragile]{Couverture des instructions} \metroset{block=fill}
+  \alert{\bf Objectif}: couvrir tous les noeuds du CFG
+  \begin{itemize}
+  \item[$\triangleright$] Critère minimal de la DO-178C pour les systèmes à risque majeur
+    (DAL-C).
+  \end{itemize}
+  \begin{columns}
+    \column{0.3\textwidth}
+        \begin{minted}[frame=lines,
+framesep=2mm,
+baselinestretch=1.2,
+bgcolor=gray!20,
+fontsize=\footnotesize,
+linenos]{c}
+int f(int a, int b) {
+  int x = 0; // l1
+  if (a = b) // l2
+    return b / x; // l3
+  else
+    return 1; // l4
+}
+    \end{minted}
+    \column{0.3\textwidth}
+    \begin{tikzpicture}[transform shape, scale=0.6]
+      \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s1) at (0, 0)
+           {$x \mathtt{:=} 0$};
+      \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s2) at (0, -2)
+           {$a = b$};
+      \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s3) at (-2, -4)
+           {$\mathbf{ret}\; b / x$};
+      \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s4) at (2, -4)
+           {$\mathbf{ret}\;1$};
+
+      \node (l1) [right=1em of s1] {$//\;l1$};
+      \node (l2) [right=1em of s2] {$//\;l2$};
+      \node (l3) [right=1em of s3] {$//\;l3$};
+      \node (l4) [right=1em of s4] {$//\;l4$};
+
+      \draw[->,thick] (s1) -> (s2);
+      \draw[->,thick] (s2) -> (s3);
+      \draw[->,thick] (s2) -> (s4);
+    \end{tikzpicture}
+    
+    \column{0.3\textwidth}
+    Jeu de test couvrant:\\ \vspace{1em}
+    \begin{tabular}{l || c c c}
+      \hline
+      Test & a & b & couverture \\
+      \hline
+      Test 1 & 1 & 1 & l1, l2, l3 \\
+      Test 2 & 0 & 1 & l1, l2, l4 \\
+      \hline
+    \end{tabular}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Couverture des instructions: faiblesses} \metroset{block=fill}
+  \alert{\bf Objectif}: couvrir tous les noeuds du CFG
+
+  \begin{itemize}
+  \item[$\triangleright$] Critère minimal de la DO-178C pour les systèmes à risque majeur
+    (DAL-C).
+  \item[$\triangleright$] Souvent trop limité car ne testant pas toutes les décisions.
+  \end{itemize}
+  \begin{columns}
+    \column{0.3\textwidth}
+        \begin{minted}[frame=lines,
+framesep=2mm,
+baselinestretch=1.2,
+bgcolor=gray!20,
+fontsize=\footnotesize,
+linenos]{c}
+int f(int a, int b) {
+  int x = 0; // l1
+  if (a != b) // l2
+    x = 2; // l3
+  return (a + b) / x; // l4
+}
+    \end{minted}
+    \column{0.3\textwidth}
+    \begin{tikzpicture}[transform shape, scale=0.6]
+      \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s1) at (0, 0)
+           {$x \mathtt{:=} 0$};
+      \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s2) at (0, -2)
+           {$a != b$};
+      \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s3) at (-2, -4)
+           {$x \mathtt{:=} 2$};
+      \node[circle, draw, fill=gray!30, thick, minimum width=1cm, align=center]
+           (s4) at (0, -6) {$\mathbf{ret};$\\$(a + b)/x$};
+
+      \node (l1) [right=1em of s1] {$//\;l1$};
+      \node (l2) [right=1em of s2] {$//\;l2$};
+      \node (l3) [right=1em of s3] {$//\;l3$};
+      \node (l4) [right=1em of s4] {$//\;l4$};
+
+      \draw[->,thick] (s1) -> (s2);
+      \draw[->,thick] (s2) -> (s3);
+      \draw[->,thick] (s3) -> (s4);
+      \draw[->,thick] (s2) -> (s4);
+    \end{tikzpicture}
+    
+    \column{0.3\textwidth}
+    Jeu de test couvrant:\\ \vspace{1em}
+    \begin{tabular}{l || c c c}
+      \hline
+      Test & a & b & couverture \\
+      \hline
+      Test 1 & 1 & 0 & l1, l2, l3, l4 \\
+      \hline
+    \end{tabular}
+    \begin{itemize}
+      \item[$\triangleright$] Division par zéro non détectée !!
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Couverture des chemins} \metroset{block=fill}
+  \alert{\bf Objectif}: couvrir tous les chemins du CFG \\   \vspace{1em}
+  Critère idéaliste :
+    \begin{itemize}
+    \item[$\triangleright$] Risque d'explosion combinatoire dû aux décisions.
+    \item[$\triangleright$] Potentiellement infini à cause des boucles.
+    \end{itemize}
+  \begin{columns}
+    \column{0.3\textwidth}
+        \begin{minted}[frame=lines,
+framesep=2mm,
+baselinestretch=1.2,
+bgcolor=gray!20,
+fontsize=\footnotesize,
+linenos]{c}
+int f(int a, int b) {
+  int x = 0; // l1
+  if (a != b) // l2
+    x = 2; // l3
+  return (a + b) / x; // l4
+}
+    \end{minted}
+    \column{0.3\textwidth}
+    \begin{tikzpicture}[transform shape, scale=0.6]
+      \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s1) at (0, 0)
+           {$x \mathtt{:=} 0$};
+      \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s2) at (0, -2)
+           {$a != b$};
+      \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s3) at (-2, -4)
+           {$x \mathtt{:=} 2$};
+      \node[circle, draw, fill=gray!30, thick, minimum width=1cm, align=center]
+           (s4) at (0, -6) {$\mathbf{ret};$\\$(a + b)/x$};
+
+      \node (l1) [right=1em of s1] {$//\;l1$};
+      \node (l2) [right=1em of s2] {$//\;l2$};
+      \node (l3) [right=1em of s3] {$//\;l3$};
+      \node (l4) [right=1em of s4] {$//\;l4$};
+
+      \draw[->,thick] (s1) -> (s2);
+      \draw[->,thick] (s2) -> (s3);
+      \draw[->,thick] (s3) -> (s4);
+      \draw[->,thick] (s2) -> (s4);
+    \end{tikzpicture}
+    
+    \column{0.3\textwidth}
+    Jeu de test couvrant:\\ \vspace{1em}
+    \begin{tabular}{l || c c c}
+      \hline
+      Test & a & b & couverture \\
+      \hline
+      Test 1 & 1 & 0 & l1, l2, l3, l4 \\
+      Test 2 & 1 & 1 & l1, l2, l4 \\
+      \hline
+    \end{tabular}
+    \begin{itemize}
+      \item[$\triangleright$] Division par zéro détectée.
+    \end{itemize}
+
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Couverture des i-chemins} \metroset{block=fill}
+  \alert{\bf Objectif}: couvrir tous les chemins du CFG avec au maximum $i$ itérations \\
+  \vspace{1em}
+  Critère moins idéaliste :
+  \begin{itemize}
+  \item[$\triangleright$] Mais toujours risque d'explosion combinatoire dû aux décisions.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Couverture des décisions} \metroset{block=fill}
+  \alert{\bf Objectif}: couvrir toutes les décisions du CFG (équivalent aux transitions)
+  \begin{itemize}
+  \item[$\triangleright$] Critère minimal de la DO-178C pour les systèmes à risque
+    dangereux (DAL-B).
+  \end{itemize}
+    \begin{columns}
+    \column{0.3\textwidth}
+        \begin{minted}[frame=lines,
+framesep=2mm,
+baselinestretch=1.2,
+bgcolor=gray!20,
+fontsize=\footnotesize,
+linenos]{c}
+int f(int a, int b) {
+  int x = 0; // l1
+  if (a != b) // l2
+    x = 2; // l3
+  return (a + b) / x; // l4
+}
+    \end{minted}
+    \column{0.3\textwidth}
+    \begin{tikzpicture}[transform shape, scale=0.6]
+      \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s1) at (0, 0)
+           {$x \mathtt{:=} 0$};
+      \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s2) at (0, -2)
+           {$a != b$};
+      \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s3) at (-2, -4)
+           {$x \mathtt{:=} 2$};
+      \node[circle, draw, fill=gray!30, thick, minimum width=1cm, align=center]
+           (s4) at (0, -6) {$\mathbf{ret};$\\$(a + b)/x$};
+
+      \node (l1) [right=1em of s1] {$//\;l1$};
+      \node (l2) [right=1em of s2] {$//\;l2$};
+      \node (l3) [right=1em of s3] {$//\;l3$};
+      \node (l4) [right=1em of s4] {$//\;l4$};
+
+      \draw[->,thick] (s1) -> (s2);
+      \draw[->,thick] (s2) -> (s3);
+      \draw[->,thick] (s3) -> (s4);
+      \draw[->,thick] (s2) -> (s4);
+    \end{tikzpicture}
+    
+    \column{0.3\textwidth}
+    Jeu de test couvrant:\\ \vspace{1em}
+    \begin{tabular}{l || c c c}
+      \hline
+      Test & a & b & couverture \\
+      \hline
+      Test 1 & 1 & 0 & l1, l2, l3, l4 \\
+      Test 2 & 1 & 1 & l1, l2, l4 \\
+      \hline
+    \end{tabular}
+    \begin{itemize}
+      \item[$\triangleright$] Division par zéro détectée.
+    \end{itemize}
+  \end{columns}
+
+\end{frame}
+
+\begin{frame}[fragile]{Couverture des conditions} \metroset{block=fill}
+\end{frame}
+
+\begin{frame}[fragile]{Couverture des conditions/décisions} \metroset{block=fill}
+\end{frame}
+
+\begin{frame}[fragile]{Couverture des conditions/décisions multiples} \metroset{block=fill}
+\end{frame}
+
+\begin{frame}[fragile]{Couverture des conditions/décisions multiples modifiées} \metroset{block=fill}
+\end{frame}
+
+\begin{frame}[fragile]{Critères de couverture basé Flot de Contrôle: Syntèse} \metroset{block=fill}
+\end{frame}
 
 \section{Critère de Couverture basé Flot de Donnée}
 
