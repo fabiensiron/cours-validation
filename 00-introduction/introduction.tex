@@ -32,7 +32,7 @@
 % valider du logiciel au travers d'exemples rapides. Je pense qu'il faut vraiment
 % que le cours soit assez succint.
 
-\section[Intro]{Introduction}
+\section[Introduction]{Introduction}
 \begin{frame}[fragile]{Who am I ?}
   \begin{itemize}
     \item Enseignant : Fabien Siron
@@ -408,6 +408,8 @@
   \end{aquote}
 \end{frame}
 
+% TODO: manque la classification des bugs
+
 \section[Quelques exemples de bugs célèbres]{Quelques exemples de bugs celebres}
 
 \begin{frame}[fragile]{Quelques exemples}
@@ -484,13 +486,35 @@
     \\ \hline
   \end{tabular}
 \end{frame}
-  
+
 \section[Gestion des bugs]{Gestion des bugs}
 
-\begin{frame}[fragile]{Impact d'un bug}
-\end{frame}
+%\begin{frame}[fragile]{Impact d'un bug}
+%\end{frame}
 
 \begin{frame}[fragile]{Priorisation des bugs}
+  \begin{columns}
+    \column{0.6\textwidth}
+    Doit-on corriger \textit{tous} les bugs ?
+    \begin{itemize}
+    \item Certainement mais il faut gérer les priorités:
+      \begin{itemize}
+      \item[] Pour le programme F-35, plus de 800
+        défauts ont été répretoriés \textit{(Ajouter référence)}
+      \end{itemize}
+    \item Plusieurs questions à se poser :
+      \begin{itemize}
+      \item Le bug est-il systématique ?
+      \item Quelle sa fréquence ?
+      \item Est-ce que le bug entraine l'indisponibilité d'une fonction majeure ?
+      \item Est-ce que la fonction est critique ?
+      \end{itemize} \pause
+    \item[$\triangleright$] On peut prioriser les bugs par criticité et fréquence,
+      c'est ce que permet \alert{ \bf la matrice de criticité}.
+    \end{itemize}
+    \column{0.4\textwidth}
+    \includegraphics[scale=0.2]{f-35}
+  \end{columns}
 \end{frame}
 
 \begin{frame}[fragile]{Matrice de criticité}
@@ -614,6 +638,85 @@
 \end{frame}
 
 \section[Auto-évaluation]{Auto-évaluation}
+
+\begin{frame}[fragile]{Illustration: le problème des triangles}
+  \vspace{2em}
+  Considérons un programme qui catégorise un triangle:
+  \begin{itemize}
+  \item En entrée, il prends la taille des trois côté $a$, $b$ et $c$.
+  \item En sortie, il retourne \texttt{équilatéral}, \texttt{isoscèle} ou
+    \texttt{scalène}.
+  \end{itemize}
+  \vspace{2em}
+  \centering
+  Combien de cas doivent-être testés ?
+  \vspace{2em}
+  \begin{columns}
+    \column{0.33\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \fill[fill=hanblue] (0, 0) -- (1, 2.5) -- (2, 0);
+    \end{tikzpicture}\\
+    Isoscèle
+    \column{0.33\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \fill[fill=hanblue] (0, 0) -- (1, 1.7) -- (2, 0);
+    \end{tikzpicture}\\
+    Equilatéral
+    \column{0.33\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \fill[fill=hanblue] (0, 0) -- (1.5, 1) -- (2, 0);
+    \end{tikzpicture}\\
+    Scalène
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Illustration : le problème des triangles}
+  \begin{figure}
+  \centering
+  \begin{tabular}{l|ccc|l}
+    Cas & $a$ & $b$ & $c$ & Résultat Attendu \\
+    \hline
+    Triangle Scalène & 10 & 5 & 7 & \texttt{scalène} \\
+    Triangle Equilatéral & 3 & 3 & 3 & \texttt{equilatéral} \\
+    Triangle Isocèle & 3 & 5 & 5 & \texttt{isoscèle} \\ \pause
+    Triangle plat isoscèle & 1 & 1 & 2 & \texttt{isoscèle} \\
+    Triangle plat scalène & 2 & 3 & 5 & \texttt{scalène} \\ \pause
+    Côté nul & 3 & 0 & 4 & Invalide \\
+    Côté négatif & 2 & -1 & 6 & Invalide \\
+    Tous les côtés nuls & 0 & 0 & 0 & Invalide \\
+    Côté non entier & 2.1 & 4 & 2 & Invalide \\
+    Pas suffisament d'arguments & 3 & 5 & \_ & Invalide \\
+    Pas un triangle ($a + b < c$) & 2 & 1 & 5 & Invalide \\
+  \end{tabular}
+  \end{figure}
+\end{frame}
+
+\begin{frame}[fragile]{Illustration : le problème des triangles}
+  \begin{figure}
+  \centering
+  \begin{tabular}{l|ccc|lc}
+    Cas & $a$ & $b$ & $c$ & Résultat Attendu & Permutations \\
+    \hline
+    Triangle Scalène & 10 & 5 & 7 & \texttt{scalène} & 3 \\
+    Triangle Equilatéral & 3 & 3 & 3 & \texttt{equilatéral} & 1\\
+    Triangle Isocèle & 3 & 5 & 5 & \texttt{isoscèle} & 3 \\
+    Triangle plat isoscèle & 1 & 1 & 2 & \texttt{isoscèle} & 3 \\
+    Triangle plat scalène & 2 & 3 & 5 & \texttt{scalène} & 3 \\
+    Côté nul & 3 & 0 & 4 & Invalide & 3 \\
+    Côté négatif & 2 & -1 & 6 & Invalide & 3 \\
+    Tous les côtés nuls & 0 & 0 & 0 & Invalide & 1 \\
+    Côté non entier & 2.1 & 4 & 2 & Invalide & 3 \\
+    Pas suffisament d'arguments & 3 & 5 & \_ & Invalide & 1\\
+    Pas un triangle ($a + b < c$) & 2 & 1 & 5 & Invalide & 3\\
+  \end{tabular} \pause
+  \end{figure}
+  \begin{itemize}
+    \item[$\triangleright$] Au moins $10$ tests sans les permutations et $20$ avec les permutations.
+  \end{itemize}
+\end{frame}
 
 %\section{Conclusion}
 
