@@ -594,6 +594,194 @@ Un cas de test contient systématiquement:
   {\it TODO}
 \end{frame}
 
+\section{Initiation à la génération automatique de test}
+
+\begin{frame}[fragile]{Génération automatique de tests}    \metroset{block=fill}
+  \begin{block}{Problématique}
+    Prenons un programme $P$ et un critère de couverture $C$, comment
+    générer automatiquement une suite de test $\mathcal{T} = \{t_1,\,t_2,\,\ldots t_n\}$
+    sur $P$ permettant de satisfaire $C$ ?
+  \end{block}
+
+  Les critères de couvertures peuvent être : \textit{couvrir toutes les instructions}, ou bien,
+  \textit{toutes les branches}, ou autre.
+  \begin{itemize}
+    \item[$\triangleright$] Ils seront détaillés au cours 4.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Génération automatique de tests}     \metroset{block=fill}
+  \begin{block}{Problématique}
+    Prenons un programme $P$ et un critère de couverture $C$, comment
+    générer automatiquement une suite de test $\mathcal{T} = \{t_1,\,t_2,\,\ldots t_n\}$
+    sur $P$ permettant de satisfaire $C$ ?
+  \end{block}
+
+  Deux approches majeures:
+  \begin{itemize}
+  \item \alert{\bf Le test aléatoire} (ou \textit{fuzzing}): généralement assez difficile de garantir
+    le critère de couverture, on en discutera au cours 6.
+  \item \alert{\bf L'analyse concolique}: on collecte sur chaque chemin un ensemble
+    de contraintes permettant de générer un ensemble de valeurs d'entrée (e.g., par solveur SMT).
+    \begin{itemize}
+      \item[$\triangleright$] Il existe trois outils majeurs (et pionniers!): \textit{PathCrawler},
+        \textit{Klee} et \textit{DART/CUTE}.
+      \item[$\triangleright$] On étudiera l'approche de \textit{PathCrawler}, un outil
+        développé au CEA sous forme d'un plugin de Frama-C.
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Génération automatique de tests: intuition}     \metroset{block=fill}
+  \begin{columns}
+    \column{0.5\textwidth}
+  \begin{minted}[frame=lines,
+        framesep=2mm,
+        baselinestretch=1.2,
+        bgcolor=gray!20,
+        fontsize=\footnotesize,
+        linenos]{c}
+void f(int x, int y) {
+  int z = 2*y;
+  if (x == 100000) { // r1
+    if (x < z) { // r2
+      assert(0); /* error */
+    }
+  }
+}
+  \end{minted}
+  \centering
+  {\scriptsize
+  \begin{tabular}{c|cc}
+    Id & Valeurs & Chemin \\ \hline
+    \uncover<3->{Test 1 & $x = 0 \quad y = 0$ &  ${-\mathbf{r1}}$}
+    \uncover<5->{\\Test 2 & $x = 100000 \quad y = 0$ & ${+\mathbf{r1}_{\bigstar}}{-\mathbf{r2}}$}
+    \uncover<7->{\\Test 3 & $x = 100000 \quad y = 50001$ & ${+\mathbf{r1}_{\bigstar}}{+\mathbf{r2}_{\bigstar}}$}
+  \end{tabular}}
+  \column{0.5\textwidth}
+  \begin{tikzpicture}[scale=0.5]
+    \node[visible on=<2->, draw,circle,fill, inner sep=1.5pt] (c1) at (0, 0) {};
+    \node[visible on=<3->, draw,rectangle, align=center] (test1) at (-3.5, -4)
+         {{\scriptsize $x = 0$}\\{\scriptsize $y = 0$}};
+    \path[visible on=<2->,->] (c1) edge  (test1.north);
+    \node[visible on=<2->, align=center](l1) [below left=1.5em and 3em of c1]
+         {{\scriptsize $x \neq 100000$}};
+    \node[visible on=<2->](r1) [above right=0.1em and 0.1em of c1]
+         {{\scriptsize $\mathbf{r1}$}};
+
+    \node[visible on=<4->, draw,circle,fill, inner sep=1.5pt] (c2) at (3.5, -3) {};
+    \node[visible on=<4->](r1) [above right=0.1em and 0.1em of c2]
+         {{\scriptsize $\mathbf{r2}$}};
+    \draw[visible on=<4->] (0, 0) -- (c2);
+
+    \node[visible on=<5->, draw,rectangle, align=center] (test2) at (0, -7)
+         {{\scriptsize $x = 100000$}\\{\scriptsize $y = 0$}};
+    \draw[visible on=<4->, ->] (c2) -- (test2);
+    \node[visible on=<4->, align=center](l1) [below left=0.05em and 0.9em of c2]
+         {{\scriptsize $x = 100000\; \land$}\\{\scriptsize $x \geq 2 \times y$}};
+
+    \node[visible on=<7->, draw,rectangle, align=center] (test3) at (7, -7)
+         {{\scriptsize $x = 100000$}\\{\scriptsize $y = 50001$}};
+    \draw[visible on=<6->, ->] (c2) -- (test3);
+    \node[visible on=<6->, align=center](l1) [below right=0.05em and 0.9em of c2]
+         {{\scriptsize $x = 100000\; \land$}\\{\scriptsize $x < 2 \times y$}};
+
+  \end{tikzpicture}
+  \end{columns}
+  \uncover<8->{
+%  Problème:
+    \vspace{1em}
+  \begin{itemize}
+    \item[$\triangleright$] Explosion combinatoire lié au nombre de chemin et de contraintes
+      à résoudre.
+  \end{itemize}}
+\end{frame}
+
+%% \begin{frame}[fragile]{Génération automatique de tests: intuition}     \metroset{block=fill}
+%%   \begin{columns}
+%%     \column{0.5\textwidth}
+%%   \begin{minted}[frame=lines,
+%%         framesep=2mm,
+%%         baselinestretch=1.2,
+%%         bgcolor=gray!20,
+%%         fontsize=\footnotesize,
+%%         linenos]{c}
+%% void f(int x, int y) {
+%%   int z = 2*y;
+%%   if (x == 100000) { // r1
+%%     if (x < z) { // r2
+%%       assert(0); /* error */
+%%     }
+%%   }
+%% }
+%%   \end{minted}
+%%   \centering
+%%   {\scriptsize
+%%   \begin{tabular}{c|cc}
+%%     Id & Valeurs & Chemin \\ \hline
+%%     \uncover<3->{Test 1 & $x = 0 \quad y = 0$ &  ${-\mathbf{r1}}$}
+%%     \uncover<5->{\\Test 2 & $x = 100000 \quad y = 0$ & ${+\mathbf{r1}}_{\bigstar}{-\mathbf{r2}}$}
+%%     \uncover<7->{\\Test 3 & $x = 100000 \quad y = 50001$ & ${+\mathbf{r1}}{+\mathbf{r2}}$}
+%%   \end{tabular}}
+%%   \column{0.5\textwidth}
+%%   \begin{tikzpicture}[scale=0.5]
+%%     \node[visible on=<2->, draw,circle,fill, inner sep=1.5pt] (c1) at (0, 0) {};
+%%     \node[visible on=<3->, draw,rectangle, align=center] (test1) at (-3.5, -4)
+%%          {{\scriptsize $x = 0$}\\{\scriptsize $y = 0$}};
+%%     \path[visible on=<2->,->] (c1) edge  (test1.north);
+%%     \node[visible on=<2->, align=center](l1) [below left=1.5em and 3em of c1]
+%%          {{\scriptsize $x \neq 100000$}};
+%%     \node[visible on=<2->](r1) [above right=0.1em and 0.1em of c1]
+%%          {{\scriptsize $\mathbf{r1}$}};
+
+%%     \node[visible on=<4->, draw,circle,fill, inner sep=1.5pt] (c2) at (3.5, -3) {};
+%%     \node[visible on=<4->](r1) [above right=0.1em and 0.1em of c2]
+%%          {{\scriptsize $\mathbf{r2}$}};
+%%     \draw[visible on=<4->] (0, 0) -- (c2);
+
+%%     \node[visible on=<5->, draw,rectangle, align=center] (test2) at (0, -7)
+%%          {{\scriptsize $x = 100000$}\\{\scriptsize $y = 0$}};
+%%     \draw[visible on=<4->, ->] (c2) -- (test2);
+%%     \node[visible on=<4->, align=center](l1) [below left=0.05em and 0.9em of c2]
+%%          {{\scriptsize $x = 100000\; \land$}\\{\scriptsize $x \geq 2 \times y$}};
+
+%%     \node[visible on=<7->, draw,rectangle, align=center] (test3) at (7, -7)
+%%          {{\scriptsize $x = 100000$}\\{\scriptsize $y = 50001$}};
+%%     \draw[visible on=<6->, ->] (c2) -- (test3);
+%%     \node[visible on=<6->, align=center](l1) [below right=0.05em and 0.9em of c2]
+%%          {{\scriptsize $x = 100000\; \land$}\\{\scriptsize $x < 2 \times y$}};
+
+%%   \end{tikzpicture}
+%%   \end{columns}
+%% \end{frame}
+
+\begin{frame}[fragile]{Génération automatique de tests: algorithme de \textit{PathCrawler}}     \metroset{block=fill}
+  \begin{algorithmic}[1]
+    \Procedure{GenerateTests}{$f$}
+      \State $\pi \gets []$            \Comment{Chemin partiel symbolique}
+      \State $\mathcal{T} \gets \emptyset$  \Comment{Cas de test générés}
+
+      \Loop
+        \State $\mathcal{C} \gets $ exécution symbolique de $\pi$ sur $f$
+          \Comment{Collecte des contraintes du chemin}
+        \State $\mathcal{I} \gets $ résolveur de contraintes sur $\mathcal{C}$
+          \Comment{Génération d'entrées concrètes}
+        \State $\mathcal{T} \gets \mathcal{T} \cup \{I,\,f\}$ ssi $\mathcal{I} \neq \emptyset$
+          \Comment{Ajout du cas de test s'il existe}
+        \State $\rho \gets $ exécution concrète de $f$ sur $\mathcal{I}$
+          \Comment{Extraction de l'ensemble des branches}
+        \If{$\rho$ contient des branches non marquées}
+          \State $\pi' \gets $ sous-chemin $ \rho $ avant la dernière branche non marquée
+          \State $r' \gets \textsc{flip}(r)$ où $r$ est la dernière branche non marquée
+          \State $\pi \gets \pi' \;@\; [r'_{\bigstar}]$
+            \Comment{Inverser la dernière branche et la marquer}
+        \Else
+          \State \Return $\mathcal{T}$ \Comment{Tous les chemins ont été explorés}
+        \EndIf
+      \EndLoop
+    \EndProcedure
+  \end{algorithmic}
+\end{frame}
 
 \begin{frame}[standout]
   Des questions ?
