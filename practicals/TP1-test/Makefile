@@ -1,4 +1,4 @@
-PAPERNAME = structurel
+PAPERNAME = TP1_test
 LATEXMK ?= latexmk
 VIEWER ?= xdg-open
 
@@ -6,9 +6,9 @@ VIEWER ?= xdg-open
 
 all: $(PAPERNAME).pdf
 
-$(PAPERNAME).pdf: $(PAPERNAME).tex $(PAPERNAME).bib
+$(PAPERNAME).pdf: $(PAPERNAME).tex
 	@(export TEXINPUTS=../pkgs/:$(TEXINPUTS) && \
-	  $(LATEXMK) -pdf -pdflatex="pdflatex --shell-escape" -outdir=out -use-make $< && \
+	  $(LATEXMK) -pdf -pdflatex="pdflatex -shell-escape" -halt-on-error -outdir=out -use-make $< && \
 	  cp out/$(PAPERNAME).pdf $@)
 
 view: $(PAPERNAME).pdf

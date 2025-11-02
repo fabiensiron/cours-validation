@@ -1,4 +1,4 @@
-PAPERNAME = auto
+PAPERNAME = random
 LATEXMK ?= latexmk
 VIEWER ?= xdg-open
 

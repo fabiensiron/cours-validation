@@ -1,0 +1,19 @@
+LECTURES=TP1-test/TP1_test.pdf
+
+all: $(LECTURES)
+
+%.pdf: %.tex
+	$(MAKE) -C $(dir $@)
+
+SUBDIRS=$(dir $(LECTURES))
+SUBDIRSCLEAN=$(addsuffix clean,$(SUBDIRS))
+
+.PHONY: clean
+
+clean: $(SUBDIRSCLEAN)
+
+%clean: %
+	$(MAKE) -C $< clean
+
+distclean: clean
+	$(RM) -f $(LECTURES)
