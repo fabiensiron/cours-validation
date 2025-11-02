@@ -124,7 +124,7 @@
     \item $\mathcal{N}$ est un ensemble de noeuds correspondant aux instructions
     \item $\mathcal{E} \subseteq \mathcal{N} \times \mathcal{N}$ est l'ensemble des transitions
       correspondant au flot du programme
-    \item $n_{entry} \in \mathcal{N}$ et $n_{exit \in \mathcal{N}}$ sont respectivement l'instruction d'entrée et de sortie du programme
+    \item $n_{entry}, n_{exit}  \in \mathcal{N}^2$ sont respectivement l'instruction d'entrée et de sortie du programme
     \end{itemize}
   \end{block}
   \begin{columns}
@@ -199,7 +199,7 @@ int main() {
     Construction & Syntaxe & Motif du CFG \\
     \hline
     \uncover<1,5>{
-    Basic statement & $x \mathtt{:=} e$ &    
+    Basic statement & $x \mathtt{:=} e$ &
     \begin{tikzpicture}[scale=0.6, transform shape]
       \node[circle, draw,fill=gray!30, thick, minimum width=1cm] (s1) at (0, 0)
            {{\scriptsize $x \mathtt{:=} e;$ }};
@@ -414,7 +414,7 @@ int f(int a, int b) {
       \draw[->,thick] (s2) -> (s3);
       \draw[->,thick] (s2) -> (s4);
     \end{tikzpicture}
-    
+
     \column{0.3\textwidth}
     Jeu de test couvrant:\\ \vspace{1em}
     \begin{tabular}{l || c c c}
@@ -489,8 +489,7 @@ int f(int a, int b) {
 \end{frame}
 
 \begin{frame}[fragile]{Couverture des chemins} \metroset{block=fill}
-  \alert{\bf Objectif}: couvrir tous les chemins du CFG \\   \vspace{1em}
-  Critère idéaliste :
+  \alert{\bf Objectif}: couvrir tous les chemins du CFG ... mais critère souvent trop idéaliste :
     \begin{itemize}
     \item[$\triangleright$] Risque d'explosion combinatoire dû aux décisions.
     \item[$\triangleright$] Potentiellement infini à cause des boucles.
@@ -550,7 +549,8 @@ int f(int a, int b) {
 \end{frame}
 
 \begin{frame}[fragile]{Couverture des i-chemins} \metroset{block=fill}
-  \alert{\bf Objectif}: couvrir tous les chemins du CFG avec au maximum $i$ itérations \\
+  \alert{\bf Objectif}: couvrir tous les chemins du CFG avec au maximum $i$ itérations
+
   \vspace{1em}
   Critère moins idéaliste :
   \begin{itemize}
@@ -584,7 +584,7 @@ int f(int a, int b) {
       \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s1) at (0, 0)
            {$x \mathtt{:=} 0$};
       \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s2) at (0, -2)
-           {$a != b$};
+           {$a \neq b$};
       \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s3) at (-2, -4)
            {$x \mathtt{:=} 2$};
       \node[circle, draw, fill=gray!30, thick, minimum width=1cm, align=center]
@@ -618,19 +618,258 @@ int f(int a, int b) {
 
 \end{frame}
 
+\begin{frame}[fragile]{Couverture des décisions} \metroset{block=fill}
+  \alert{\bf Objectif}: couvrir toutes les décisions du CFG (équivalent aux transitions)
+  \begin{itemize}
+  \item[$\triangleright$] Critère minimal de la DO-178C pour les systèmes à risque
+    dangereux (DAL-B).
+  \end{itemize}
+    \begin{columns}
+    \column{0.3\textwidth}
+        \begin{minted}[frame=lines,
+framesep=2mm,
+baselinestretch=1.2,
+bgcolor=gray!20,
+fontsize=\footnotesize,
+linenos]{c}
+int f(int a, int b) {
+  if ((a > b) ||           // l1
+      ((1 / a) > (2 / b))) // l2
+    return a; // l3
+  else
+    return b; // l5
+}
+    \end{minted}
+    \column{0.3\textwidth}
+    \begin{tikzpicture}[transform shape, scale=0.6]
+      \node[circle, draw, fill=gray!30, thick, minimum width=1cm, align=center]
+           (s1) at (0, 0) {$(a > b) \lor$\\$ (\frac{1}{a} > \frac{2}{b})$};
+      \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s2) at (2, -2)
+           {$\mathbf{ret}\;a$};
+      \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s3) at (-2, -2)
+           {$\mathbf{ret}\;b$};
+
+      \node (l1) [right=1em of s1] {$//\;l1,\,l2$};
+      \node (l3) [right=1em of s2] {$//\;l3$};
+      \node (l5) [right=1em of s3] {$//\;l5$};
+
+      \draw[->,thick] (s1) -> (s2);
+      \draw[->,thick] (s1) -> (s3);
+    \end{tikzpicture}
+
+    \column{0.3\textwidth}
+    Jeu de test couvrant:\\ \vspace{1em}
+    \begin{tabular}{l || c c c}
+      \hline
+      Test & a & b & couverture \\
+      \hline
+      Test 1 & 1 & 1 & l1, l2, l3, l5 \\
+      Test 2 & 2 & 1 & l1, l3 \\
+      \hline
+    \end{tabular}
+    \begin{itemize}
+      \item[$\triangleright$] l2, l3 is not tested
+        \textbf{TODO, trigger a zero division}
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
 \begin{frame}[fragile]{Couverture des conditions} \metroset{block=fill}
+  \alert{\bf Objectif}: couvrir toutes les conditions élémentaires du CFG
+  \begin{itemize}
+  \item[$\triangleright$] Critère minimal de la DO-178C pour les systèmes à risque
+    dangereux (DAL-B).
+  \item[$\triangleright$] Critère orthogonal au CFG : souvent combiné avec le critère ``toutes les décisions''
+  \end{itemize}
+    \begin{columns}
+    \column{0.3\textwidth}
+        \begin{minted}[frame=lines,
+framesep=2mm,
+baselinestretch=1.2,
+bgcolor=gray!20,
+fontsize=\footnotesize,
+linenos]{c}
+((Vitesse > 100) ||
+ (Pente > 30)) &&
+((Mode = 1) ||
+ (Mode = 2));
+    \end{minted}
+    \column{0.7\textwidth}
+    \begin{itemize}
+      \item[] \textbf{Décision}: expression conditionnelle complète influant
+        directement sur le contrôle
+        \begin{itemize}
+        \item e.g., \verb+((Vitesse > 10) || (Pente > 30)) && ...);+
+        \end{itemize}
+      \item[] \textbf{Condition}: expression conditionnelle élémentaire
+        \begin{itemize}
+        \item e.g., \verb+(Vitesse > 10)+, \verb+(Pente > 30)+ \ldots
+        \end{itemize}
+    \end{itemize}
+  \end{columns}
 \end{frame}
 
-\begin{frame}[fragile]{Couverture des conditions/décisions} \metroset{block=fill}
+\begin{frame}[fragile]{Couverture des conditions} \metroset{block=fill}
+  \alert{\bf Objectif}: couvrir toutes les conditions élémentaires du CFG
+  \begin{itemize}
+  \item[$\triangleright$] Critère minimal de la DO-178C pour les systèmes à risque
+    dangereux (DAL-B).
+  \item[$\triangleright$] Critère orthogonal au CFG : souvent combiné avec le critère ``toutes les décisions''
+  \end{itemize}
+    \begin{columns}
+    \column{0.25\textwidth}
+        \begin{minted}[frame=lines,
+framesep=2mm,
+baselinestretch=1.2,
+bgcolor=gray!20,
+fontsize=\footnotesize,
+linenos]{c}
+((Vitesse > 100) ||
+ (Pente > 30)) &&
+((Mode = 1) ||
+ (Mode = 2));
+    \end{minted}
+    \column{0.75\textwidth}
+    \hspace{-1em}
+    \begin{tabular}{c|c|c|c|c}
+      \verb|Vitesse > 100| & \verb|Pente > 30| & \verb|Mode = 1| & \verb|Mode = 2| & Résultat \\
+      \hline
+      Vrai & Faux & Vrai & Faux & ? \\
+      Faux & Vrai & Faux & Vrai & ? \\
+    \end{tabular}
+  \end{columns}
 \end{frame}
 
-\begin{frame}[fragile]{Couverture des conditions/décisions multiples} \metroset{block=fill}
+\begin{frame}[fragile]{Couverture des conditions} \metroset{block=fill}
+  \alert{\bf Objectif}: couvrir toutes les conditions élémentaires du CFG
+  \begin{itemize}
+  \item[$\triangleright$] Critère orthogonal au CFG : souvent combiné avec le critère ``toutes les décisions''
+  \end{itemize}
+  \begin{columns}
+    \column{0.25\textwidth}
+    \begin{minted}[frame=lines,
+        framesep=2mm,
+        baselinestretch=1.2,
+        bgcolor=gray!20,
+        fontsize=\footnotesize,
+        linenos]{c}
+((Vitesse > 100) ||
+ (Pente > 30)) &&
+((Mode = 1) ||
+ (Mode = 2));
+    \end{minted}
+    \column{0.75\textwidth}
+    \hspace{-1em}
+    \begin{tabular}{c|c|c|c|c}
+      \verb|Vitesse > 100| & \verb|Pente > 30| & \verb|Mode = 1| & \verb|Mode = 2| & Résultat \\
+      \hline
+      Vrai & Faux & Vrai & Faux & \alert{\bf Vrai} \\
+      Faux & Vrai & Faux & Vrai & \alert{\bf Vrai} \\
+    \end{tabular}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Couverture des conditions et décisions} \metroset{block=fill}
+  \alert{\bf Objectif}: couvrir toutes les conditions élémentaires \textbf{et les décisions} du CFG
+  \begin{itemize}
+  \item[$\triangleright$] mais ne permet pas de lier condition et décision.
+  \end{itemize}
+
+  \begin{columns}
+    \column{0.25\textwidth}
+    \begin{minted}[frame=lines,
+        framesep=2mm,
+        baselinestretch=1.2,
+        bgcolor=gray!20,
+        fontsize=\footnotesize,
+        linenos]{c}
+((Vitesse > 100) ||
+ (Pente > 30)) &&
+((Mode = 1) ||
+ (Mode = 2));
+    \end{minted}
+    \column{0.75\textwidth}
+    \hspace{-1em}
+    \begin{tabular}{c|c|c|c|c}
+      \verb|Vitesse > 100| & \verb|Pente > 30| & \verb|Mode = 1| & \verb|Mode = 2| & Résultat \\ \hline
+      Vrai & Faux & Vrai & Faux & \alert{\bf Vrai} \\
+      Faux & Vrai & Faux & Vrai & \alert{\bf Vrai} \\
+      Faux & Faux & Vrai & Faux & \alert{\bf Faux} \\
+    \end{tabular}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Couverture des conditions et décisions multiples} \metroset{block=fill}
+  \alert{\bf Objectif}: couvrir toutes les combinaisons de condition dans le CFG
+  \begin{itemize}
+    \item[$\triangleright$] Exponentiel vis-à-vis du nombre de conditions (16 cas ci-dessous).
+  \end{itemize}
+  \begin{columns}
+    \column{0.25\textwidth}
+    \begin{minted}[frame=lines,
+        framesep=2mm,
+        baselinestretch=1.2,
+        bgcolor=gray!20,
+        fontsize=\footnotesize,
+        linenos]{c}
+((Vitesse > 100) ||
+ (Pente > 30)) &&
+((Mode = 1) ||
+ (Mode = 2));
+    \end{minted}
+    \column{0.75\textwidth}
+    \begin{tabular}{c|c|c|c|c}
+      \verb|Vitesse > 100| & \verb|Pente > 30| & \verb|Mode = 1| & \verb|Mode = 2| & Résultat \\ \hline
+      Faux & Faux & Faux & Faux & \alert{\bf Faux} \\
+      Faux & Faux & Faux & Vrai & \alert{\bf Faux} \\
+      Faux & Faux & Vrai & Faux & \alert{\bf Faux} \\
+      Faux & Faux & Vrai & Vrai & \alert{\bf Impossible} \\
+      Faux & Vrai & Faux & Faux & \alert{\bf Faux} \\
+      Faux & Vrai & Faux & Vrai & \alert{\bf Vrai} \\
+      Faux & Vrai & Vrai & Faux & \alert{\bf Vrai} \\
+      \ldots & \ldots & \ldots & \ldots & \ldots \\
+    \end{tabular}
+  \end{columns}
 \end{frame}
 
 \begin{frame}[fragile]{Couverture des conditions/décisions multiples modifiées} \metroset{block=fill}
 \end{frame}
 
 \begin{frame}[fragile]{Critères de couverture basé Flot de Contrôle: Syntèse} \metroset{block=fill}
+  \begin{tikzpicture}
+    \node (chemins) {\alert{\bf Tous les chemins}};
+    \node[align=center] (condmult) [below=2em of chemins]
+         {\alert{\bf Toutes les conditions} \\ \alert{\bf multiples}};
+    \node[align=center] (condmod) [below=2em of condmult]
+         {\alert{\bf Toutes les conditions} \\ \alert{\bf et décisions modifiées (MC/DC)}};
+    \node[align=center] (conddec) [below=2em of condmod]
+         {\alert{\bf Toutes les conditions} \\ \alert{\bf et décisions}};
+    \node[align=center] (decisions) [below left=1.5em and 1em of conddec]
+         {\alert{\bf Toutes les décisions}};
+    \node[align=center] (conditions) [below right=1.5em and 1em of conddec]
+         {\alert{\bf Toutes les conditions}};
+    \node[align=center] (instructions) [below=4em of conddec]
+         {\alert{\bf Toutes les instructions}};
+
+    \draw[ultra thick, ->] (chemins) -- (condmult);
+    \draw[ultra thick,->] (condmult) -- (condmod);
+    \draw[ultra thick,->] (condmod) -- (conddec);
+    \draw[ultra thick,->] (conddec) -- (decisions);
+    \draw[ultra thick,->] (conddec) -- (conditions);
+    \draw[ultra thick,->] (conditions) -- (instructions);
+    \draw[ultra thick,->] (decisions) -- (instructions);
+
+    \node (up) [right=12em of chemins] {Plus sévère};
+    \node (down) [below=18em of up] {Moins sévère};
+    \draw[ultra thick,->] (up) -- (down);
+
+    \node[align=center] (DO178A) [left=1em of condmod]
+         {{\color{hanblue}\bf DO-178C }{\color{hanblue} \bf DAL-A}};
+    \node[align=center] (DO178B) [above left=0em and -6em of decisions]
+         {{\color{hanblue}\bf DO-178C }{\color{hanblue} \bf DAL-B}};
+    \node[align=center] (DO178C) [left=0.5em of instructions]
+         {{\color{hanblue}\bf DO-178C }{\color{hanblue} \bf DAL-C}};
+  \end{tikzpicture}
 \end{frame}
 
 \section{Critère de Couverture basé Flot de Donnée}
