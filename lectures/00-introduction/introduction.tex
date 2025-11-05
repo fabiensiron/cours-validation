@@ -11,12 +11,13 @@
 
 
 \title{Test \& Validation Logicielle}
-\subtitle{Description et Plan du cours}
+\subtitle{Introduction}
 % \date{\today}
 \date{}
-\author{\textbf{Fabien Siron}}
-\institute{EPITA, CEA List, Laboratoire de Sécurité et Sûreté des Logiciels (LSL) \\
-           \texttt{fabien.siron@epita.fr}}
+\author{\textbf{Fabien Siron}\inst{1} \and \textbf{Corentin Vigourt} \inst{2}}
+\institute{\inst{1}EPITA, CEA List \\
+           \inst{2}EPITA, Lynx Mixed Reality \\
+           \texttt{fabien.siron@epita.fr} \texttt{corentin.vigourt@epita.fr}}
 \titlegraphic{\includegraphics[height=1.5cm]{list.png}\includegraphics[height=1.2cm]{Epita.png}}
 
 \begin{document}
@@ -33,19 +34,20 @@
 % que le cours soit assez succint.
 
 \section[Introduction]{Introduction}
-\begin{frame}[fragile]{Who am I ?}
+\begin{frame}[fragile]{Qui sommes nous ?}
+  \textbf{Fabien Siron:}
   \begin{itemize}
-    \item Enseignant : Fabien Siron
-    \item Background :
+    \item Parcours :
       \begin{itemize}
         \item \textbf{EPITA} promotion 2019, majeure \textbf{GISTRE}
         \item Doctorat \textbf{UCA/Inria} promotion 2023
         \item Anciennement ingénieur R\&D à \textbf{Asterios Technologies}, \textbf{Safran}
-        \item Aujourd'hui ingénieur de recherche au \textbf{CEA}
+        \item Aujourd'hui ingénieur de recherche au \textbf{LSL}\footnotemark[1], \textbf{CEA List}
+          \footnotetext[1]{Laboratoire de Sécurité et Sûreté des Logiciels}
       \end{itemize}
     \item Spécialités:
       \begin{itemize}
-        \item Systèmes Temps-Réels
+        \item Systèmes Temps-Réel
         \item Langages Synchrone-Réactifs
         \item Méthodes Formelles
       \end{itemize}
@@ -61,15 +63,15 @@
   \end{tikzpicture}
 \end{frame}
 
-\begin{frame}[fragile]{Who am I ?}
+\begin{frame}[fragile]{Qui sommes nous ?}
+  \textbf{Corentin Vigourt:}
   \begin{itemize}
-  \item Enseignant : Corentin Vigourt
-  \item Background :
+  \item Parcours :
     \begin{itemize}
     \item \textbf{EPITA} promotion 2020 : majeure GISTRE
     \item Officie comme encadrant pour l'association \textbf{Evolutek\textless \textless}
     \item Membre actif de \textbf{Planète Science} au pôle robotique
-    \item Aujourd'hui ingénieur conception electronique à \textbf{Lynx AR}
+    \item Aujourd'hui ingénieur conception électronique à \textbf{Lynx AR}
     \end{itemize}
   \item Spécialités:
     \begin{itemize}
@@ -137,71 +139,73 @@
   \end{figure}
 \end{frame}
 
-\begin{frame}[fragile]{Prérequis et objectifs}
-  Pour ce cours, les \alert{\bf prérequis} suivant sont nécessaires :
+\begin{frame}[fragile]{Prérequis et Objectifs}
+  Pour ce cours, les \alert{\bf prérequis} suivants sont nécessaires :
   \begin{itemize}
     \item Des bases de programmation : C, Python, OCaml \ldots
     \item Des bases de test : mise en place de campagnes simples,
       utilisation d'un framework dédié (e.g., \texttt{pytest}) \ldots
   \end{itemize}
   \pause
-  Et les \alert{\bf objectifs} sont :
+  Les \alert{\bf objectifs} sont :
   \begin{itemize}
-    \item \textbf{Identifier} et \textbf{justifier} la sélection de cas de test que ce soit:
+    \item \textbf{Identifier} et \textbf{justifier} la sélection de cas de test, que ce soit:
       \begin{itemize}
-      \item[$\triangleright$] En se basant uniquement sur la spécification,
-        c'est à dire en \textit{Black-Box};
-      \item[$\triangleright$] En se basant aussi sur l'implémentation,
-        c'est à dire en \textit{White-Box}.
+      \item[$\triangleright$] en se basant uniquement sur la \textit{spécification},
+        c'est-à-dire en \textit{Black-Box};
+      \item[$\triangleright$] en se basant aussi sur l'\textit{implémentation},
+        c'est-à-dire en \textit{White-Box}.
       \end{itemize} \pause
-    \item \textbf{Comprendre} les limites des approches de validation logicielle fondées sur les tests traditionnels.
+    \item \textbf{Comprendre} les limites des approches de validation logicielle basées sur les tests.
       \pause
-    \item \textbf{Découvrir} des méthodes complémentaires aux tests traditionnels:
-      \textit{fuzzing}, \textit{analyse statique}, \textit{model-checking} \ldots
-  \end{itemize}
-\end{frame}
-
-\begin{frame}[fragile]{Découpage du cours}
-  Le cours est désormais découpé en trois volets: \\
-  \begin{itemize}
-    \item[] \alert{\bf Premier volet : Fondamentaux du Test traditionnel }
+    \item \textbf{Découvrir} des méthodes complémentaires aux tests traditionnels
       \begin{itemize}
-        \item \textbf{Cours 0} : Introduction
-        \item \textbf{Cours 1} : Rappels et Fondamentaux
-        \item \textbf{Cours 2} : Test fonctionnel (e.g., \textit{Black-Box})
-        \item \textbf{Cours 3} : Test structurel (e.g., \textit{White-Box})
-      \end{itemize} \pause
-    \item[] \alert{\bf Second volet : Concepts avancés et Alternatives au Test traditionnel }
-      \begin{itemize}
-        \item \textbf{Cours 4} : Génération Automatique de Test
-        \item \textbf{Cours 5} : Génération Aléatoire de Test (e.g., \textit{Fuzzing})
-        \item \textbf{Cours 6} : Analyse Statique
-      \end{itemize} \pause
-    \item[] \alert{ \bf Troisième volet : Concepts thématiques }
-      \begin{itemize}
-        \item \textbf{Cours 7} : Validation de systèmes distribués
-        \item \textbf{Cours 8} : Validation de systèmes à base de réseaux de neurone
+      \item[$\triangleright$] \textit{fuzzing}, \textit{analyse statique}, \textit{model-checking} \ldots
       \end{itemize}
   \end{itemize}
 \end{frame}
 
-\begin{frame}[fragile]{Evaluation du cours}
+\begin{frame}[fragile]{Découpage du Cours}
+  Le cours est désormais découpé en trois volets:
+  \begin{itemize}
+    \item[] \alert{\bf Premier volet : Fondamentaux du Test }
+      \begin{itemize}
+        \item \textbf{Cours 0} : Introduction
+        \item \textbf{Cours 1} : Rappels et fondamentaux
+        \item \textbf{Cours 2} : Test fonctionnel (ou \textit{Black-Box})
+        \item \textbf{Cours 3} : Test structurel (ou \textit{White-Box})
+      \end{itemize} \pause
+    \item[] \alert{\bf Second volet : Concepts avancés et Alternatives au Test }
+      \begin{itemize}
+        \item \textbf{Cours 4} : Génération aléatoire de test (ou \textit{Fuzzing})
+        \item \textbf{Cours 5} : Analyse statique
+      \end{itemize} \pause
+    \item[] \alert{ \bf Troisième volet : Concepts thématiques }
+      \begin{itemize}
+        \item \textbf{Cours 6} : Validation de systèmes synchrone-réactifs
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Evaluation du Cours}
   Le cours sera évalué de deux façons :
   \begin{itemize}
-  \item Pour (presque) chaque séance, un { \bf TD/TP }.
+  \item Pour chaque séance, un { \bf TD/TP }.
     \begin{itemize}
     \item[$\triangleright$] Contrôle continu
-    \item[$\triangleright$] \verb|50%| de la note finale
-    \item[$\triangleright$] Par binôme
-    \item[$\triangleright$] A rendre avant la prochaine séance
+    \item[$\triangleright$] \verb|60%| de la note finale
+    \item[$\triangleright$] Par groupe de 3 à 5
+    \item[$\triangleright$] A rendre avant la prochaine séance (sauf exception)
     \end{itemize} \pause
   \item Des { \bf mini-soutenances } pour le dernier cours.
     \begin{itemize}
-    \item[$\triangleright$] Mise en place d'une stratégie pour les PFEs
-    \item[$\triangleright$] \verb|50%| de la note finale
+    \item[$\triangleright$] Mise en place d'une stratégie de validation pour les PFEs
+    \item[$\triangleright$] \verb|40%| de la note finale
     \item[$\triangleright$] Présentation de 5 à 10 minutes
+    \item[$\triangleright$] Petit rapport de maximum 5 pages accompagnant la présentation
     \item[$\triangleright$] Présenter au moins 3 techniques différentes
     \end{itemize}
+  \item Merci de composer au plus tôt les groupes et de les garder tout au long des cours
   \end{itemize}
 \end{frame}
 
@@ -468,21 +472,21 @@
 \begin{frame}[fragile]{Quelques exemples : synthèse}
   Quelles \alert{ \bf défaut}, \alert{\bf erreur} et \alert{\bf défaillance}
   pour chacun des exemples ?
-  
+
   \pause
   \centering
-  
+
   \vspace{2em}
-  \begin{tabular}{|p{2cm}||p{3.5cm}|p{3.5cm}|p{3.5cm}|}
+  \begin{tabular}{|p{1.8cm}||p{3.8cm}|p{3.5cm}|p{3.5cm}|}
     \hline
-    Système    & Défaut & Erreur & Défaillance 
+    Système    & Défaut & Erreur & Défaillance
     \only<2->{
       \\ \hline
-         Therac-25  & \textit{Race condition} & Etat interne incorrect & Irradiation }
+         Therac-25  & Condition de concurrence & Etat interne incorrect & Irradiation }
     \only<3->{
-      \\ Patriot & Erreur d'arrondi & Drift d'horloge & Interception manquée }
+      \\ Patriot & Arrondi & Drift d'horloge & Interception manquée }
     \only<4->{
-      \\ Ariane 5 & Mauvaise conversion de type & Exception non gérée & Auto-destruction}
+      \\ Ariane 5 & Conversion de type & Exception non gérée & Auto-destruction}
     \\ \hline
   \end{tabular}
 \end{frame}
@@ -500,7 +504,7 @@
     \item Certainement mais il faut gérer les priorités:
       \begin{itemize}
       \item[] Pour le programme F-35, plus de 800
-        défauts ont été répretoriés \textit{(Ajouter référence)}
+        défauts ont été répertoriés % TODO \textit{(Ajouter référence)}
       \end{itemize}
     \item Plusieurs questions à se poser :
       \begin{itemize}
@@ -593,7 +597,7 @@
   \end{block}
   \pause
   \begin{block}{Démonstration}
-    Supposons qu'un tel programme décidant l'arrêt \verb|Halt| existe. Considérons : \\
+    Supposons qu'un tel programme décidant l'arrêt \verb|Halt| existe. Considérons :
     \begin{algorithmic}[1]
       \Procedure{Diagonal}{$x$}
       \If{$\texttt{Halt}(x, x)$}
@@ -620,11 +624,11 @@
   \pause
   \begin{block}{Démonstration}
     Supposons qu'un tel programme décidant \verb|P| existe.
-    Supposons aussi que $\mathtt{f_a}$ termine et $\mathtt{P(f_a)}$ est vrai. \\
+    Supposons aussi que $\mathtt{f_a}$ termine et $\mathtt{P(f_a)}$ est vrai.
     Symmétriquement, supposons que pour toute fonction $\mathtt{f_{boucle}}$
-    ne terminant pas, $\mathtt{P(f_{boucle})}$ est faux. Considérons : \\
+    ne terminant pas, $\mathtt{P(f_{boucle})}$ est faux. Considérons :
     \begin{algorithmic}[1]
-      \Procedure{Halts}{$f, x_1, x_2$}    
+      \Procedure{Halts}{$f, x_1, x_2$}
       \State \textbf{Simuler} $\mathtt{f}(x_1)$
       \State \textbf{Simuler} $\mathtt{f_a}(x_2)$
       \EndProcedure

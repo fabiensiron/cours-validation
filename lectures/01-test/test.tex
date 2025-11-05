@@ -15,9 +15,10 @@
 \subtitle{Rappels sur le test traditionnel}
 % \date{\today}
 \date{}
-\author{\textbf{Fabien Siron}}
-\institute{EPITA, CEA List, Laboratoire de Sécurité et Sûreté des Logiciels (LSL) \\
-           \texttt{fabien.siron@epita.fr}}
+\author{\textbf{Fabien Siron}\inst{1} \and \textbf{Corentin Vigourt} \inst{2}}
+\institute{\inst{1}EPITA, CEA List \\
+  \inst{2}EPITA, Lynx Mixed Reality \\
+  \texttt{fabien.siron@epita.fr} \texttt{corentin.vigourt@epita.fr}}
 \titlegraphic{\includegraphics[height=1.5cm]{list.png}\includegraphics[height=1.2cm]{Epita.png}}
 
 \begin{document}
@@ -77,7 +78,7 @@
       \begin{itemize}
       \item[$\triangleright$] La combinatoire est souvent très importante.
       \item[$\triangleright$] Une simple addition sur $32$ bits nécessite plus de $4$ milliards
-        de tests \ldots
+        de tests pour être complet \ldots
     \end{itemize}}\pause
   \item \alert{\bf Principe 3}: tester le plus tôt possible.
     \only<3> {
@@ -138,7 +139,7 @@
     \alert{\bf spécification}. \pause
   \item La \alert{\bf génération} permet de concevoir un \alert{\bf cas de test} issu d'un
     \alert{\bf objectif de test}. \pause
-  \item \alert{\bf L'exécution} permet de générer un \alert{\bf résultat de test} (e.g., une trace)
+  \item \alert{\bf L'exécution} permet de générer un \alert{\bf résultat de test}
     issu d'un \alert{\bf cas de test}. \pause
   \item Un \alert{\bf oracle} permet de produire un \alert{\bf verdict du test} en se basant sur
     le \alert{\bf verdict}, ainsi que le \alert{\bf cas de test}.
@@ -157,7 +158,7 @@
   l'exécution d'un chemin précis d'un programme ou la vérification de la conformité
   à une exigence spécifique.
 \end{block}
-\vspace{2em}
+\vspace{1em}
 Un cas de test contient systématiquement:
 \begin{itemize}
   \item Un préambule d'exécution;
@@ -171,12 +172,37 @@ Un cas de test contient systématiquement:
   \begin{block}{Définition: Oracles} % ISTQB
     Une source permettant de déterminer les résultats attendus afin de les comparer
     avec les résultats réels du logiciel en cours de test.
-  \end{block}
 
+    Formellement, pour un test $t = (i, o_{attendu}, P)$, $o_{attendu}$ peut être substitué
+    par une fonction $D : I \times O \mapsto \mathbb{B}$ appelé oracle.
+    Ainsi, le test est valide si $D(i, P(i))$ est vrai.
+  \end{block}
+  \vspace{1em}
+  \begin{example}
+    Pour une exponentation rapide, $D((x, n), o) \defeq{} x^n = o$
+  \end{example}
 \end{frame}
 
-\begin{frame}[fragile]{Cycle de vie: problème de l'oracle}
-\textit{TODO}
+\begin{frame}[fragile]{Cycle de vie: problème de l'oracle}    \metroset{block=fill}
+  Définir un oracle est un problème difficile: \footfullcite{barr2014}
+  il n'est pas toujours possible (ou pertinent) de trouver une égalité stricte sur
+      le résultat attendu.
+      \begin{itemize}
+      \item[$\triangleright$] L'oracle peut capturer les mêmes problèmes que le programme
+      \item[$\triangleright$] L'oracle peut être trop strict, surtout dans le cas de
+        systèmes dépendant de nombreux facteurs extérieurs (non déterministes) ou bien
+        basés sur une heuristique.
+      \end{itemize}
+  \pause
+  \begin{example}
+    Pour un GPS calculant un itinéraire, le chemin exact n'est pas important. L'oracle
+    doit simplement vérifier si :
+    \begin{enumerate}
+      \item Le chemin est correct: la provenance et la destination sont corrects et le chemin
+        existe
+      \item Le temps de trajet est raisonnable
+    \end{enumerate}
+  \end{example}
 \end{frame}
 
 \section{Types et catégories de tests}
@@ -250,8 +276,9 @@ Un cas de test contient systématiquement:
 \end{frame}
 
 \begin{frame}[fragile]{Stratégies de test: retour au cycle en V}
+  \vspace{2em}
     \begin{figure}
-    \hspace{-5em}
+%    \hspace{-5em}
     \centering
   \begin{tikzpicture}
     \node[mrect,fill=arsenic, text=white](implem)
@@ -287,8 +314,10 @@ Un cas de test contient systématiquement:
 
 \begin{frame}[fragile]{Stratégies de test: Tests unitaires}
   \begin{columns}
+
   \column{0.5\textwidth}
-  Tests unitaires:
+
+  \textbf{Tests unitaires:}
   \begin{itemize}
     \item Test d'un composant unique
     \item Basé sur la conception (voire l'architecture) mais aussi
@@ -329,15 +358,24 @@ Un cas de test contient systématiquement:
 \begin{frame}[fragile]{Stratégies de test: Tests d'intégration}
   \begin{columns}
     \column{0.5\textwidth}
-    Tests d'intégration:
+    \textbf{Tests d'intégration:}
     \begin{itemize}
-      \item Test de l'intégration entre composants
+      \item Test de l'intégration de composants
       \item Essentiellement basé sur l'architecture.
+      \item Plusieurs stratégies d'intégration existent:
+        \begin{itemize}
+          \item[$\triangleright$] \textit{Bottom-up}: partir de composants élémentaires
+            et procéder par assemblage.
+          \item[$\triangleright$] \textit{Top-down}: partir du composant principal
+            où chaque sous-composant et substitué par un \textit{stub},
+            puis intégrer chacun des composants.
+          \item[$\triangleright$] \textit{Big-bang}: tester directement le système complet
+        \end{itemize}
     \end{itemize}
 
     \column{0.5\textwidth}
     \begin{figure}
-      \hspace{-5em}
+      \hspace{-0.2em}
       \centering
       \begin{tikzpicture}
         \node[mrect,fill=hanblue, text=white](conception)
@@ -362,7 +400,7 @@ Un cas de test contient systématiquement:
 \begin{frame}[fragile]{Stratégies de test: Tests systèmes}
   \begin{columns}
     \column{0.5\textwidth}
-    Tests systèmes:
+    \textbf{Tests systèmes:}
     \begin{itemize}
     \item Test du système global:
       \begin{itemize}
@@ -371,7 +409,7 @@ Un cas de test contient systématiquement:
           d'acceptation (ou de \textit{recette}) symbolisant la
           validation des clients.
       \end{itemize}
-    \item Essentiellement basé sur la spécification globale.
+    \item Essentiellement basé sur la spécification.
     \item Test effectué souvent en boîte noire.
     \end{itemize}
 
@@ -553,6 +591,10 @@ Un cas de test contient systématiquement:
 \end{frame}
 
 \begin{frame}[fragile]{Caractéristiques: conformité} \metroset{block=fill}
+  \begin{columns}
+    \hspace{2em}
+
+    \column{0.7\textwidth}
   Les tests de conformité assurent:
   \begin{itemize}
     \item Une adéquation des fonctions
@@ -560,10 +602,24 @@ Un cas de test contient systématiquement:
     \item Une conformité aux exigences
       fonctionnelles
   \end{itemize}
-  {\it TODO: illustrer}
+
+  \column{0.3\textwidth}
+  \hspace{-2em}
+         { \fontsize{40}{60}\selectfont \faCogs }
+  \end{columns}
+
+  \vspace{3em}
+  Exemple pour l'implémentation d'un protocole réseau type TCP:
+  \begin{itemize}
+  \item[$\triangleright$] Vérifier le comportement pour des paquets type bien
+    formés comme la reception d'un SYN+ACK après l'envoi d'un SYN.
+  \end{itemize}
 \end{frame}
 
 \begin{frame}[fragile]{Caractéristiques: robustesse} \metroset{block=fill}
+  \begin{columns}
+    \hspace{2em}
+    \column{0.7\textwidth}
   Les tests de robustesse assurent:
   \begin{itemize}
   \item la maturité du logiciel
@@ -571,27 +627,69 @@ Un cas de test contient systématiquement:
   \item la résilience à la charge
   \end{itemize}
 
-  {\it TODO}
+  \column{0.3\textwidth}
+  \hspace{-2em}
+         { \fontsize{40}{60}\selectfont \faToolbox }
+  \end{columns}
+
+  \vspace{3em}
+  Exemple pour l'implémentation d'un protocole réseau type TCP:
+  \begin{itemize}
+  \item[$\triangleright$] Vérifier le comportement face à des paquets type mal
+    formés comme avec un mauvais \textit{checksum} ou bien un numéro de
+    séquence improbable
+  \end{itemize}
 \end{frame}
 
 \begin{frame}[fragile]{Caractéristiques: performance} \metroset{block=fill}
+  \begin{columns}
+    \hspace{2em}
+    \column{0.7\textwidth}
   Les tests de performance assurent:
   \begin{itemize}
   \item un temps de réponse raisonnable
   \item une limite sur l'utilisation de ressource (mémoire \ldots)
   \end{itemize}
 
-  {\it TODO}
+  \column{0.3\textwidth}
+  \hspace{-2em}
+  { \fontsize{40}{60}\selectfont \faClock }
+  \end{columns}
+
+  \vspace{3em}
+  Exemple pour l'implémentation d'un protocole réseau type TCP:
+  \begin{itemize}
+  \item[$\triangleright$] Mesurer le débit moyen, ou bien le temps de réponse
+  \item[$\triangleright$] Evaluer la charge mémoire et CPU face à l'augmentation
+    du nombre de paquets.
+  \end{itemize}
+
 \end{frame}
 
 \begin{frame}[fragile]{Caractéristiques: sécurité} \metroset{block=fill}
+  \begin{columns}
+    \hspace{2em}
+    \column{0.7\textwidth}
   Les tests de sécurité assurent:
   \begin{itemize}
   \item l'absence de vulnérabilité
   \item la résilience aux attaques
   \end{itemize}
 
-  {\it TODO}
+  \column{0.3\textwidth}
+  \hspace{-2em}
+         { \fontsize{40}{60}\selectfont \faLock }
+  \end{columns}
+
+
+  \vspace{3em}
+  Exemple pour l'implémentation d'un protocole réseau type TCP:
+  \begin{itemize}
+  \item[$\triangleright$] Vérifier le comportement
+    face à un envoi massif de paquet SYN (\textit{SYN Flood}).
+  \item[$\triangleright$] Vérifier le comportement
+    face à un envoi de paquets frauduleux, par exemple dans le cas de \textit{SACK panic}.
+  \end{itemize}
 \end{frame}
 
 \section{Initiation à la génération automatique de test}
