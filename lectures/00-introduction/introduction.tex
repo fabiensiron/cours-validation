@@ -251,8 +251,6 @@
 %\end{frame}
 
 \begin{frame}[fragile]{Que cherche-t-on à valider ?}
-%  Définitions usuelles des termes vérifier et valider (PMBOK guide \footfullcite{pmbok}) :
-%
   \metroset{block=fill}
   \uncover<1>{
   \begin{block}{Définition : Validation Logicielle ~\footfullcite{pmbok}}
@@ -349,13 +347,11 @@
 
 
 \begin{frame}[fragile]{Quelles sont les sources de problèmes ?}
-  Définitions usuelles :
-
   \metroset{block=fill}
   % TODO, to check ISO24765
-  \begin{block}{Définition : Défaut (ou \textit{Fault})}
+  \begin{block}{Définition : Défaut (ou \textit{Fault}) \footfullcite{IEEE610}}
     {\it An imperfection or deficiency in a work product where it
-    does not meets its requirements or specification.}
+    does not meet its requirements or specification.}
   \end{block}
 
   \begin{block}{Définition : Erreur (ou \textit{Error})}
@@ -376,20 +372,17 @@
   %Définitions usuelles :
 
   \metroset{block=fill}
-  \begin{alertblock}{Remarque 1}
-    {\it Un défaut n'implique pas systématiquement une erreur (e.g., code mort)}
-  \end{alertblock} \vspace{2em}
-  \begin{alertblock}{Remarque 2}
-    {\it Une erreur n'implique pas systématiquement une défaillance (e.g., non observable)}
-  \end{alertblock} \vspace{2em}
-  \begin{alertblock}{Remarque 3}
-    {\it Déboguer, c'est remonter d'une défaillance (observable) au défaut initial.}
-  \end{alertblock}
-
+  Remarques :
+  \begin{itemize}
+  \item[$\triangleright$] Un défaut n'implique pas systématiquement une erreur (e.g., code mort)
+  \item[$\triangleright$] Une erreur n'implique pas systématiquement une défaillance (e.g., non observable)
+  \item[$\triangleright$] Déboguer, c'est remonter d'une défaillance (observable) au défaut initial.
+  \end{itemize}
 
 \end{frame}
 
 \begin{frame}[fragile]{Mais du coup, c'est quoi un bogue ?}
+  \vspace{0.5em}
   \begin{columns}
     \column{0.7\textwidth}
     Un \alert{ \bf bug} est, de manière informelle, un comportement inattendu ou
@@ -398,7 +391,7 @@
     \includegraphics[scale=0.5]{bogue}
   \end{columns}
 
-  Terme peu précis. Difficile de savoir si on parle de la cause (défaut) ou la conséquence
+  Terme peu précis. Difficile de savoir si l'on parle de la cause (défaut) ou la conséquence
   (défaillance).\\ \vspace{1em}
 
   Citation célèbre :
@@ -439,7 +432,7 @@
     \alert{\bf Missiles Patriot:}
     \begin{itemize}
       \item Système de missiles d'interception, exploité depuis les années 80.
-      \item Echec d'interception de plus de 600m, plus de 28 soldats décédés.
+      \item Échec d'interception de plus de 600m, plus de 28 soldats décédés.
       \item Erreur d'arrondi lors de la conversion d'une horloge en flottant.
     \end{itemize}
     \vspace{1em}
@@ -482,7 +475,7 @@
     Système    & Défaut & Erreur & Défaillance
     \only<2->{
       \\ \hline
-         Therac-25  & Condition de concurrence & Etat interne incorrect & Irradiation }
+         Therac-25  & Condition de concurrence & État interne incorrect & Irradiation }
     \only<3->{
       \\ Patriot & Arrondi & Drift d'horloge & Interception manquée }
     \only<4->{
@@ -499,18 +492,20 @@
 \begin{frame}[fragile]{Priorisation des bugs}
   \begin{columns}
     \column{0.6\textwidth}
+    \vspace{1.5em}
+
     Doit-on corriger \textit{tous} les bugs ?
     \begin{itemize}
     \item Certainement mais il faut gérer les priorités:
       \begin{itemize}
       \item[] Pour le programme F-35, plus de 800
-        défauts ont été répertoriés % TODO \textit{(Ajouter référence)}
+        défauts ont été répertoriés \footfullcite{F352021}
       \end{itemize}
     \item Plusieurs questions à se poser :
       \begin{itemize}
       \item Le bug est-il systématique ?
-      \item Quelle sa fréquence ?
-      \item Est-ce que le bug entraine l'indisponibilité d'une fonction majeure ?
+      \item Quelle est sa fréquence ?
+      \item Est-ce que le bug entraîne l'indisponibilité d'une fonction majeure ?
       \item Est-ce que la fonction est critique ?
       \end{itemize} \pause
     \item[$\triangleright$] On peut prioriser les bugs par criticité et fréquence,
@@ -519,6 +514,7 @@
     \column{0.4\textwidth}
     \includegraphics[scale=0.2]{f-35}
   \end{columns}
+  \vspace{2em}
 \end{frame}
 
 \begin{frame}[fragile]{Matrice de criticité}
@@ -610,7 +606,7 @@
     Exécutons \verb|Diagonal(Diagonal)|:
     \begin{enumerate}
      \item Si \verb|Halt(Diagonal,Diagonal)| est vrai, alors \verb|Diagonal| boucle.
-     \item Si \verb|Halt(Diagonal,Diagonal)| est faux, alors \verb|diagonal| termine.
+     \item Si \verb|Halt(Diagonal,Diagonal)| est faux, alors \verb|Diagonal| termine.
     \end{enumerate}
   \end{block}
 \end{frame}
@@ -648,7 +644,7 @@
   Considérons un programme qui catégorise un triangle:
   \begin{itemize}
   \item En entrée, il prends la taille des trois côté $a$, $b$ et $c$.
-  \item En sortie, il retourne \texttt{équilatéral}, \texttt{isoscèle} ou
+  \item En sortie, il retourne \texttt{équilatéral}, \texttt{isocèle} ou
     \texttt{scalène}.
   \end{itemize}
   \vspace{2em}
@@ -661,7 +657,7 @@
     \begin{tikzpicture}
       \fill[fill=hanblue] (0, 0) -- (1, 2.5) -- (2, 0);
     \end{tikzpicture}\\
-    Isoscèle
+    Isocèle
     \column{0.33\textwidth}
     \centering
     \begin{tikzpicture}
@@ -685,8 +681,8 @@
     \hline
     Triangle Scalène & 10 & 5 & 7 & \texttt{scalène} \\
     Triangle Equilatéral & 3 & 3 & 3 & \texttt{equilatéral} \\
-    Triangle Isocèle & 3 & 5 & 5 & \texttt{isoscèle} \\ \pause
-    Triangle plat isoscèle & 1 & 1 & 2 & \texttt{isoscèle} \\
+    Triangle Isocèle & 3 & 5 & 5 & \texttt{isocèle} \\ \pause
+    Triangle plat isocèle & 1 & 1 & 2 & \texttt{isocèle} \\
     Triangle plat scalène & 2 & 3 & 5 & \texttt{scalène} \\ \pause
     Côté nul & 3 & 0 & 4 & Invalide \\
     Côté négatif & 2 & -1 & 6 & Invalide \\
@@ -706,8 +702,8 @@
     \hline
     Triangle Scalène & 10 & 5 & 7 & \texttt{scalène} & 3 \\
     Triangle Equilatéral & 3 & 3 & 3 & \texttt{equilatéral} & 1\\
-    Triangle Isocèle & 3 & 5 & 5 & \texttt{isoscèle} & 3 \\
-    Triangle plat isoscèle & 1 & 1 & 2 & \texttt{isoscèle} & 3 \\
+    Triangle Isocèle & 3 & 5 & 5 & \texttt{isocèle} & 3 \\
+    Triangle plat isocèle & 1 & 1 & 2 & \texttt{isocèle} & 3 \\
     Triangle plat scalène & 2 & 3 & 5 & \texttt{scalène} & 3 \\
     Côté nul & 3 & 0 & 4 & Invalide & 3 \\
     Côté négatif & 2 & -1 & 6 & Invalide & 3 \\
@@ -727,5 +723,12 @@
 \begin{frame}[standout]
   Des questions ?
 \end{frame}
+
+{
+  \metroset{sectionpage=none}
+  \begin{frame}[allowframebreaks,noframenumbering]{References}
+    \printbibliography
+  \end{frame}
+}
 
 \end{document}
