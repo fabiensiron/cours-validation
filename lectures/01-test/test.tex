@@ -35,10 +35,9 @@
 \begin{frame}[fragile]{Définition}
     \metroset{block=fill}
   \begin{block}{Définition}
-    {\it Testing is the process of analyzing a software item to
+    {\it Testing \footfullcite{IEEE10591993} is the process of analyzing a software item to
       detect the difference between existing and required conditions
-      (that is, bugs) and and to evaluate the features of the
-      software item.} (IEEE)
+      (that is, bugs) and to evaluate the features of the software item.}
   \end{block}
   \vspace{1em}
   Deux points principaux :
@@ -53,10 +52,10 @@
   % reference: Testing can be formal, too, M.C Gaudel
   \begin{block}{Définition}
     Considérons un programme modélisé par une fonction totale $P(x) = y$
-    de type $I \rightarrow O$ (on suppose que la fonction termine).
+    de type $I \rightarrow O$ \footnote{On suppose que la fonction termine.}.
     Un test est défini par un tuple $t = (i,o_{attendu},P)$ tel que
     \begin{itemize}
-      \item $i \in I$ et $o_{attendu} \in O$ sont respectivement les entrées et sorties attendues.
+      \item $i \in I$ et $o_{attendu} \in O$ sont respectivement les entrées et les sorties attendues.
       \item Le test est valide si $P(i) = o_{attendu}$.
       \item Le test est invalide sinon.
     \end{itemize}
@@ -64,7 +63,7 @@
 \end{frame}
 
 \begin{frame}[fragile]{Principes}
-  Les grands principes du test, selon J.P. Pradat-Peyre:
+  Les grands principes du test, selon J.F. Pradat-Peyre \footfullcite{pradat2009}:
   \begin{itemize}
   \item \alert{\bf Principe 1}: les tests montrent la présence de défaut, pas leur absence.
     \only<1>{
@@ -83,8 +82,8 @@
   \item \alert{\bf Principe 3}: tester le plus tôt possible.
     \only<3> {
       \begin{itemize}
-      \item[$\triangleright$] Plus un bug est trouvé tardivement, plus le fixe est complexe.
-      \item[$\triangleright$] Plus un bug est trouvé tardivement, plus l'impact est couteux.
+      \item[$\triangleright$] Plus un bug est trouvé tardivement, plus sa correction est complexe.
+      \item[$\triangleright$] Plus un bug est trouvé tardivement, plus son impact est coûteux.
       \end{itemize}}\pause
   \item \alert{\bf Principe 4}: les défauts sont souvent regroupés.
     \only<4> {
@@ -94,8 +93,8 @@
   \item \alert{\bf Principe 5}: le ``paradoxe du pesticide''.
     \only<5>{
       \begin{itemize}
-      \item[$\triangleright$] Une même série de tests ne permettront plus, à terme,
-        de découvrir de nouveaux tests.
+      \item[$\triangleright$] Une même série de tests ne permettra plus, à terme,
+        de découvrir de nouveaux défauts.
       \end{itemize}}\pause
   \item \alert{\bf Principe 6}: les tests dépendent du contexte.
     \only<6>{
@@ -142,45 +141,47 @@
   \item \alert{\bf L'exécution} permet de générer un \alert{\bf résultat de test}
     issu d'un \alert{\bf cas de test}. \pause
   \item Un \alert{\bf oracle} permet de produire un \alert{\bf verdict du test} en se basant sur
-    le \alert{\bf verdict}, ainsi que le \alert{\bf cas de test}.
+    le \alert{\bf résultat obtenu}, ainsi que sur le \alert{\bf cas de test}.
   \end{enumerate}
 
 \end{frame}
 
 \begin{frame}[fragile]{Cycle de vie: cas et objectif test}   \metroset{block=fill}
-\begin{block}{Définition: Objectif de test} % ISTQB
-  Une raison ou un but pour concevoir et exécuter un test.
+\begin{block}{Définition: Objectif de test \footfullcite{istqb}} % ISTQB
+  Une raison ou un but servant à concevoir et exécuter un test.
 \end{block}
 
 \begin{block}{Définition: Cas de test} % ISTQB
-  Un ensemble de valeurs d'entrées, de pré et postcondition d'exécution, de résultats
-  attendus, élaborés pour un objectif ou une condition de test particulier, comme
+  Un ensemble de valeurs d'entrée, de pré- et post-conditions d'exécution, des résultats
+  attendus, élaboré pour un objectif ou une condition de test particuliere, comme
   l'exécution d'un chemin précis d'un programme ou la vérification de la conformité
   à une exigence spécifique.
 \end{block}
-\vspace{1em}
+%\vspace{-1em}
 Un cas de test contient systématiquement:
-\begin{itemize}
+\begin{enumerate}
   \item Un préambule d'exécution;
-  \item Un ensemble de valeurs d'entrées;
+  \item Un ensemble de valeurs d'entrée;
   \item Un ensemble d'étapes d'exécution;
   \item Les résultats attendus.
-\end{itemize}
+\end{enumerate}
+\vspace{2em}
 \end{frame}
 
 \begin{frame}[fragile]{Cycle de vie: oracle}   \metroset{block=fill}
-  \begin{block}{Définition: Oracles} % ISTQB
+  \begin{block}{Définition: Oracles \footfullcite{istqb}} % ISTQB
     Une source permettant de déterminer les résultats attendus afin de les comparer
     avec les résultats réels du logiciel en cours de test.
 
     Formellement, pour un test $t = (i, o_{attendu}, P)$, $o_{attendu}$ peut être substitué
-    par une fonction $D : I \times O \mapsto \mathbb{B}$ appelé oracle.
+    par une fonction $D : I \times O \mapsto \mathbb{B}$ appelée oracle.
     Ainsi, le test est valide si $D(i, P(i))$ est vrai.
   \end{block}
   \vspace{1em}
   \begin{example}
-    Pour une exponentation rapide, $D((x, n), o) \defeq{} x^n = o$
+    Pour une exponentiation rapide, $D((x, n), o) \defeq{} x^n = o$
   \end{example}
+  \vspace{2em}
 \end{frame}
 
 \begin{frame}[fragile]{Cycle de vie: problème de l'oracle}    \metroset{block=fill}
@@ -198,11 +199,12 @@ Un cas de test contient systématiquement:
     Pour un GPS calculant un itinéraire, le chemin exact n'est pas important. L'oracle
     doit simplement vérifier si :
     \begin{enumerate}
-      \item Le chemin est correct: la provenance et la destination sont corrects et le chemin
+      \item Le chemin est correct: la provenance et la destination sont correctes et le chemin
         existe
       \item Le temps de trajet est raisonnable
     \end{enumerate}
   \end{example}
+  \vspace{2em}
 \end{frame}
 
 \section{Types et catégories de tests}
@@ -320,14 +322,14 @@ Un cas de test contient systématiquement:
   \textbf{Tests unitaires:}
   \begin{itemize}
     \item Test d'un composant unique
-    \item Basé sur la conception (voire l'architecture) mais aussi
+    \item Basé sur la conception (voire sur l'architecture) mais aussi
       souvent sur le code, donc en boîte blanche.
     \item Nécessite souvent:
       \begin{itemize}
         \item[$\triangleright$] Une procédure de test, permettant de piloter
-          le composant pour permettre le test (pré et postcondition).
+          le composant (pré- et post-condition).
         \item[$\triangleright$] Des bouchons ou \textit{stubs} pour simuler
-          ou abstraire certaines fonctions ou sous composants.
+          ou abstraire certaines fonctions ou sous-composants.
       \end{itemize}
   \end{itemize}
 
@@ -369,7 +371,7 @@ Un cas de test contient systématiquement:
           \item[$\triangleright$] \textit{Top-down}: partir du composant principal
             où chaque sous-composant et substitué par un \textit{stub},
             puis intégrer chacun des composants.
-          \item[$\triangleright$] \textit{Big-bang}: tester directement le système complet
+          \item[$\triangleright$] \textit{Big-bang}: tester directement le système complet.
         \end{itemize}
     \end{itemize}
 
@@ -407,7 +409,7 @@ Un cas de test contient systématiquement:
         \item[$\triangleright$] On cherche à valider un produit.
         \item[$\triangleright$] Souvent finalisé par des tests
           d'acceptation (ou de \textit{recette}) symbolisant la
-          validation des clients.
+          validation par les clients.
       \end{itemize}
     \item Essentiellement basé sur la spécification.
     \item Test effectué souvent en boîte noire.
@@ -494,11 +496,11 @@ Un cas de test contient systématiquement:
   \end{figure}
   Les tests en boîte noire permettent:
   \begin{itemize}
-    \item De sélectionner des tests en se basant uniquement sur des élements
+    \item De sélectionner des tests en se basant uniquement sur des éléments
       de spécification.
     \item D'éviter les biais liés à l'implémentation.
     \item De tester la conception du logiciel, sans avoir une implémentation complète.
-    \item De tester un logiciel en étant robuste au changement d'implémentation.
+    \item De tester un logiciel en étant robuste aux changements d'implémentation.
   \end{itemize}
 \end{frame}
 
@@ -598,7 +600,7 @@ Un cas de test contient systématiquement:
   Les tests de conformité assurent:
   \begin{itemize}
     \item Une adéquation des fonctions
-    \item La fidelité des résultats
+    \item La fidélité des résultats
     \item Une conformité aux exigences
       fonctionnelles
   \end{itemize}
@@ -611,8 +613,8 @@ Un cas de test contient systématiquement:
   \vspace{3em}
   Exemple pour l'implémentation d'un protocole réseau type TCP:
   \begin{itemize}
-  \item[$\triangleright$] Vérifier le comportement pour des paquets type bien
-    formés comme la reception d'un SYN+ACK après l'envoi d'un SYN.
+  \item[$\triangleright$] Vérifier le comportement pour des paquets bien
+    formés comme la réception d'un SYN+ACK après l'envoi d'un SYN.
   \end{itemize}
 \end{frame}
 
@@ -636,8 +638,8 @@ Un cas de test contient systématiquement:
   Exemple pour l'implémentation d'un protocole réseau type TCP:
   \begin{itemize}
   \item[$\triangleright$] Vérifier le comportement face à des paquets type mal
-    formés comme avec un mauvais \textit{checksum} ou bien un numéro de
-    séquence improbable
+    formés, comme ceux ayant un mauvais \textit{checksum} ou bien un numéro de
+    séquence improbable.
   \end{itemize}
 \end{frame}
 
@@ -648,7 +650,7 @@ Un cas de test contient systématiquement:
   Les tests de performance assurent:
   \begin{itemize}
   \item un temps de réponse raisonnable
-  \item une limite sur l'utilisation de ressource (mémoire \ldots)
+  \item une limite sur l'utilisation de ressources (cpu, mémoire \ldots)
   \end{itemize}
 
   \column{0.3\textwidth}
@@ -660,7 +662,7 @@ Un cas de test contient systématiquement:
   Exemple pour l'implémentation d'un protocole réseau type TCP:
   \begin{itemize}
   \item[$\triangleright$] Mesurer le débit moyen, ou bien le temps de réponse
-  \item[$\triangleright$] Evaluer la charge mémoire et CPU face à l'augmentation
+  \item[$\triangleright$] Évaluer la charge mémoire et CPU face à l'augmentation
     du nombre de paquets.
   \end{itemize}
 
@@ -688,7 +690,7 @@ Un cas de test contient systématiquement:
   \item[$\triangleright$] Vérifier le comportement
     face à un envoi massif de paquet SYN (\textit{SYN Flood}).
   \item[$\triangleright$] Vérifier le comportement
-    face à un envoi de paquets frauduleux, par exemple dans le cas de \textit{SACK panic}.
+    face à un envoi de paquets frauduleux, par exemple dans le cas de \textit{SACK Panic}.
   \end{itemize}
 \end{frame}
 
@@ -697,11 +699,11 @@ Un cas de test contient systématiquement:
 \begin{frame}[fragile]{Génération automatique de tests}    \metroset{block=fill}
   \begin{block}{Problématique}
     Prenons un programme $P$ et un critère de couverture $C$, comment
-    générer automatiquement une suite de test $\mathcal{T} = \{t_1,\,t_2,\,\ldots t_n\}$
+    générer automatiquement une suite de tests $\mathcal{T} = \{t_1,\,t_2,\,\ldots t_n\}$
     sur $P$ permettant de satisfaire $C$ ?
   \end{block}
 
-  Les critères de couvertures peuvent être : \textit{couvrir toutes les instructions}, ou bien,
+  Les critères de couverture peuvent être : \textit{couvrir toutes les instructions}, ou bien,
   \textit{toutes les branches}, ou autre.
   \begin{itemize}
     \item[$\triangleright$] Ils seront détaillés au cours 4.
@@ -711,23 +713,24 @@ Un cas de test contient systématiquement:
 \begin{frame}[fragile]{Génération automatique de tests}     \metroset{block=fill}
   \begin{block}{Problématique}
     Prenons un programme $P$ et un critère de couverture $C$, comment
-    générer automatiquement une suite de test $\mathcal{T} = \{t_1,\,t_2,\,\ldots t_n\}$
+    générer automatiquement une suite de tests $\mathcal{T} = \{t_1,\,t_2,\,\ldots t_n\}$
     sur $P$ permettant de satisfaire $C$ ?
   \end{block}
 
   Deux approches majeures:
   \begin{itemize}
   \item \alert{\bf Le test aléatoire} (ou \textit{fuzzing}): généralement assez difficile de garantir
-    le critère de couverture, on en discutera au cours 6.
+    le critère de couverture, on en discutera au cours 5.
   \item \alert{\bf L'analyse concolique}: on collecte sur chaque chemin un ensemble
     de contraintes permettant de générer un ensemble de valeurs d'entrée (e.g., par solveur SMT).
     \begin{itemize}
-      \item[$\triangleright$] Il existe trois outils majeurs (et pionniers!): \textit{PathCrawler},
-        \textit{Klee} et \textit{DART/CUTE}.
+      \item[$\triangleright$] Il existe quelques outils majeurs (et pionniers!): \textit{PathCrawler},
+        \textit{DART} et \textit{CUTE}.
       \item[$\triangleright$] On étudiera l'approche de \textit{PathCrawler}, un outil
-        développé au CEA sous forme d'un plugin de Frama-C.
+        développé au CEA, disponible sous la forme d'un plugin intégré à Frama-C \footfullcite{williams2005}.
     \end{itemize}
   \end{itemize}
+  \vspace{2em}
 \end{frame}
 
 \begin{frame}[fragile]{Génération automatique de tests: intuition}     \metroset{block=fill}
@@ -853,20 +856,20 @@ void f(int x, int y) {
 %%   \end{columns}
 %% \end{frame}
 
-\begin{frame}[fragile]{Génération automatique de tests: algorithme de \textit{PathCrawler}}     \metroset{block=fill}
+\begin{frame}[fragile]{Génération automatique de tests: algorithme concolique}     \metroset{block=fill}
   \begin{algorithmic}[1]
-    \Procedure{GenerateTests}{$f$}
+    \Procedure{GenerateTests}{$P$}
       \State $\pi \gets []$            \Comment{Chemin partiel symbolique}
       \State $\mathcal{T} \gets \emptyset$  \Comment{Cas de test générés}
 
       \Loop
-        \State $\mathcal{C} \gets $ exécution symbolique de $\pi$ sur $f$
+        \State $\mathcal{C} \gets $ exécution symbolique de $\pi$ sur $P$
           \Comment{Collecte des contraintes du chemin}
         \State $\mathcal{I} \gets $ résolveur de contraintes sur $\mathcal{C}$
           \Comment{Génération d'entrées concrètes}
-        \State $\mathcal{T} \gets \mathcal{T} \cup \{I,\,f\}$ ssi $\mathcal{I} \neq \emptyset$
+        \State $\mathcal{T} \gets \mathcal{T} \cup \{(I,\,P)\}$ si $\mathcal{I} \neq \emptyset$
           \Comment{Ajout du cas de test s'il existe}
-        \State $\rho \gets $ exécution concrète de $f$ sur $\mathcal{I}$
+        \State $\rho \gets $ exécution concrète de $P$ sur $\mathcal{I}$
           \Comment{Extraction de l'ensemble des branches}
         \If{$\rho$ contient des branches non marquées}
           \State $\pi' \gets $ sous-chemin $ \rho $ avant la dernière branche non marquée
@@ -884,5 +887,12 @@ void f(int x, int y) {
 \begin{frame}[standout]
   Des questions ?
 \end{frame}
+
+{
+  \metroset{sectionpage=none}
+  \begin{frame}[allowframebreaks,noframenumbering]{References}
+  \printbibliography
+  \end{frame}
+}
 
 \end{document}
