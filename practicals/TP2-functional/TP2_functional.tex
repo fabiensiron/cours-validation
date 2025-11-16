@@ -1,0 +1,122 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[top = 2.5cm, bottom = 2.5cm, left = 2.5cm, right = 2.5cm]{geometry}
+\usepackage{multirow} % Multirow is for tables with multiple rows within one cell.
+\usepackage{booktabs} % For even nicer tables.
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{array}
+\usepackage{url}
+\setlength{\parindent}{0in}
+\usepackage{float}
+\usepackage{fancyhdr}
+
+\pagestyle{fancy} % With this command we can customize the header style.
+\fancyhf{} % This makes sure we do not have other information in our header or footer.
+\lhead{\footnotesize Test \& Validation 2025: TD 1}% \lhead puts text in the top left corner. \footnotesize sets our font to a smaller size.
+%\rhead works just like \lhead (you can also use \chead)
+\rhead{\footnotesize F. Siron \& C. Vigourt} %<---- Fill in your lastnames.
+% Similar commands work for the footer (\lfoot, \cfoot and \rfoot).
+% We want to put our page number in the center.
+\cfoot{\footnotesize \thepage}
+
+\title{TD-1}
+\author{fabiensiron }
+\date{November 2025}
+
+\begin{document}
+\thispagestyle{empty} % This command disables the header on the first page.
+
+\begin{tabular}{>{\raggedleft\arraybackslash}p{15.5cm}} % This is a simple tabular environment to align your text nicely
+{\large \bf Test \& Validation} \\
+{EPITA, GISTRE, Année 2025} \\
+\end{tabular}
+\\
+\begin{tabular}{p{15.5cm}}
+\hline % \hline produces horizontal lines.
+{\it Fabien Siron, Corentin Vigourt } \\
+{\it fabien.siron@epita.fr, corentin.vigourt@epita.fr }
+\\
+\end{tabular} % Our tabular environment ends here.
+
+\vspace*{0.3cm} % Now we want to add some vertical space in between the line and our title.
+
+\begin{center} % Everything within the center environment is centered.
+	{\Large \bf TP 2 - Test Fonctionnel} % <---- Don't forget to put in the right number
+	\vspace{2mm}
+
+	{ 17 Novembre 2025 }
+        % YOUR NAMES GO HERE
+	%{\bf Name 1 (xx\%), Name 2 (xx\%) (\& Name 3 (xx\%))} % <---- Fill in your names here!
+
+\end{center}
+
+\vspace{0.4cm}
+
+{ \it Le rendu se fera par document texte ou équivalent sur Moodle. }
+
+\section*{Exercice 1}
+Considérons un programme qui donne le résultat du Bac. On identifie
+trois variables importantes utilisées pour la sélection des résultats :
+\begin{itemize}
+    \item la filière : scientifique (S), littéraire (L) ou économique et sociale (ES) ;
+    \item le nombre d'options : de 0 à 2 ;
+    \item le rattrapage : s'il y en a eu ou pas.
+\end{itemize}
+Questions :
+\begin{enumerate}
+    \item Si on énumérait tous les tests pour couvrir tous les cas d'entrée, combien de tests faudrait-il ?
+    \item Supposons qu'on passe par une approche {\it all-singles}, dresser
+    les tests nécessaires. Pourquoi cette approche est trop limitée ?
+    \item Passons à une approche {\it all-pairs}, dresser les tests nécessaires.
+    \item {\it all-n } est une généralisation de ces approches ({\it all-singles, all-pairs}) où chaque assemblage unique de {\it n} variables
+    doit être couvert. Sans énumérer les tests, pourquoi ici {\it all-3} ne nous
+    convient pas ?
+\end{enumerate}
+
+\section*{Exercice 2}
+Considérons un utilitaire d'impression. Nous
+désirons tester l'utilitaire au travers d'impressions en nous concentrant sur
+3 catégories de variables :
+\begin{itemize}
+    \item Le choix de l'imprimante, on considère qu'on a 10 imprimantes connectées spécifiées par un identifiant ;
+    \item L'intervalle d'impression, qu'on considère allant de 1 à 1000 ;
+    \item Et l'orientation, verticale ou horizontale.
+\end{itemize}
+{ \it Dans l'exercice, on ne considère que les partitions de cas valides, sauf pour la question 1. } \\
+{ \it Par ailleurs, bien que l'orientation représente bien un ensemble de deux
+valeurs, on considérera que ces deux valeurs doivent être testées séparément tout
+au long de l'exercice, on suppose cependant un comportement homogène pour l'identifiant
+de l'imprimante.} \\
+
+Questions :
+\begin{enumerate}
+    \item Pour chaque entrée, identifier un ensemble de partitions valides
+    ainsi que non valides;
+    \item Ajouter des cas limites, si nécessaire ;
+    \item Donner un ensemble de tests couvrant pour les cas valides ;
+    \item Simplifier via l'approche { \it all pairs}.
+    \item Utiliser \textsc{Microsoft Pict} pour générer les cas de test de la question
+      précédente, est-ce que les tests sont identiques ? Une interface Web est disponible ici:
+      \\ \url{https://pairwise.yuuniworks.com/}.
+\end{enumerate}
+
+\section*{Exercice 3}
+Considérons un exemple classique appelé le problème des triangles. Il s'agit d'un programme qui prend 3
+entiers (a, b et c) où chacun est un entier positif inférieur ou égal à 20, et qui
+retourne le type du triangle :
+\begin{itemize}
+\item Équilatéral, si $a = b = c$ ;
+\item Isocèle, si $a = b$, $b = c$ ou $a = c$ ;
+\item Scalène, si $a \neq b$, $b \neq c$ et $a \neq c$ ;
+\item Pas un triangle, si $a \geq b + c$, $b \geq a + c$ ou $c \geq a + b$ ;
+\item Erreur, si $a > 20$, $b > 20$ ou $c > 20$
+\end{itemize}
+Questions:
+\begin{enumerate}
+\item Quelles sont les 9 conditions initiales de l'énoncé ?
+\item Quelles sont les actions possibles (sorties) du programme ?
+\item Écrire la table de décision du programme et identifier les cas impossibles.
+\end{enumerate}
+\end{document}
