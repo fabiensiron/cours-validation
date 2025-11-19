@@ -144,8 +144,57 @@
 
 \section{Fuzzing historique}
 
-\begin{frame}{Le fuzzing historique}   \metroset{block=fill}
-  {\it TODO}
+\begin{frame}[fragile]{Le fuzzing historique: l'approche de Miller}   \metroset{block=fill}
+  Tout commence avec un banal TP de l'université du wisconsin:
+
+  \vspace{1em}
+  \begin{aquote}{Pr. Miller}
+    The goal of this project is to evaluate the robustness of various UNIX utility programs,
+    given an unpredictable input stream.
+  \end{aquote}
+
+  \begin{minted}[frame=lines,
+        framesep=2mm,
+        baselinestretch=1.2,
+        bgcolor=gray!20,
+        fontsize=\footnotesize,
+        linenos]{bash}
+fuzz 100000 -o outfile | sort
+  \end{minted}
+\end{frame}
+
+\begin{frame}{Le fuzzing historique: l'approche de Miller}   \metroset{block=fill}
+  On parle de fuzzing historique (ou naïf), caractéristiques:
+  \begin{itemize}
+    \item Les données sont \textbf{non structurées}
+      \begin{itemize}
+        \item[$\triangleright$] \textsc{fuzz} permettait toutefois de dissocier
+          les caractères affichables ou non, les retours à la ligne \ldots
+      \end{itemize}
+    \item L'approche est purement \textbf{générative}, aucune donnée n'est mutée
+    \item Il n'y a aucune retroaction ou feedback, l'outil permet seulement de
+      détecter les \textbf{crashs}.
+      \begin{itemize}
+      \item[$\triangleright$] \textsc{fuzz} permettait aussi via un \textit{timeout}
+        de detecter les programmes qui bouclent anormalement
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Le fuzzing historique: l'approche de Miller}   \metroset{block=fill}
+  Les résultats sont toutefois édifiants !
+
+  % reference : https://www.paradyn.org/papers/fuzz.pdf TODO
+  \centering
+  \begin{tabular}{||c||c|c|c|c|c||} \hline
+    Utility & VAX            & Sun           & HP                 & i386               & AIX \\ \hline
+    as & { \faBomb}          &               &                    & {\faBomb}          & {\faBomb} \\
+    bc &                     &               &                    & {\faHourglassHalf} {\faBomb} &  \\
+    col & {\faHourglassHalf} {\faBomb} & {\faBomb}  & {\faBomb} & {\faHourglassHalf} {\faBomb} & {\faBomb} \\ \hline \hline
+    $\#$ tested & 85 & 83 & 75 & 55 & 49 \\
+    $\#$ crashed/hung & 25 & 21 & 25 & 16 & 12 \\
+    $\%$ & $29.4\%$ & $25.3\%$ & $33.3\%$ & $29.1\%$ & $24.5 \%$ \\ \hline
+  \end{tabular}
 \end{frame}
 
 \section{Fuzzing orienté génération}
