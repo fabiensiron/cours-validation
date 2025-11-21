@@ -1,0 +1,8 @@
+Diagram(
+	Sequence(
+                 Choice(0, NonTerminal('host'),
+                 Sequence(NonTerminal('host'),':',NonTerminal('port')),
+                 Sequence(NonTerminal('userinfo'), '@', NonTerminal('host')),
+                 Sequence(NonTerminal('userinfo'),'@',NonTerminal('host'),':',NonTerminal('port') )),
+        )
+)

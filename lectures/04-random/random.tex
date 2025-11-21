@@ -4,6 +4,7 @@
 
 \usepackage{preamble}
 \usepackage{tikz-3dplot}
+\usepackage{svg}
 
 \graphicspath{ {./img/} }
 
@@ -182,27 +183,150 @@ fuzz 100000 -o outfile | sort
 \end{frame}
 
 \begin{frame}{Le fuzzing historique: l'approche de Miller}   \metroset{block=fill}
-  Les résultats sont toutefois édifiants !
+%  Les résultats sont toutefois édifiants \footfullcite{miller1990}!
 
   % reference : https://www.paradyn.org/papers/fuzz.pdf TODO
   \centering
   \begin{tabular}{||c||c|c|c|c|c||} \hline
+    \multicolumn{6}{||c||}{Résultats \footfullcite{miller1990}} \\ \hline
     Utility & VAX            & Sun           & HP                 & i386               & AIX \\ \hline
     as & { \faBomb}          &               &                    & {\faBomb}          & {\faBomb} \\
     bc &                     &               &                    & {\faHourglassHalf} {\faBomb} &  \\
-    col & {\faHourglassHalf} {\faBomb} & {\faBomb}  & {\faBomb} & {\faHourglassHalf} {\faBomb} & {\faBomb} \\ \hline \hline
+    col & {\faHourglassHalf} {\faBomb} & {\faBomb}  & {\faBomb} & {\faHourglassHalf} {\faBomb} & {\faBomb} \\ 
+    diff & & & & & \\
+    ftp & {\faBomb} & {\faBomb}  & {\faBomb} &{\textbf{-}} & {\faBomb} \\
+    indent & {\faHourglassHalf} {\faBomb} & {\faHourglassHalf} {\faBomb}  & {\faBomb} & {\textbf{-}} & {\textbf{-}}\\
+    lex & {\faBomb} & {\faBomb}  & {\faBomb} &  {\faBomb} & {\faBomb} \\
+    uniq & {\faBomb} & {\faBomb}  & {\faBomb} &  {\faBomb} & {\faBomb} \\
+    vi & {\faBomb} &  & {\faBomb} &  \textbf{-} &  \\\hline \hline
     $\#$ tested & 85 & 83 & 75 & 55 & 49 \\
     $\#$ crashed/hung & 25 & 21 & 25 & 16 & 12 \\
     $\%$ & $29.4\%$ & $25.3\%$ & $33.3\%$ & $29.1\%$ & $24.5 \%$ \\ \hline
   \end{tabular}
+  \vspace{0.5em}
+\end{frame}
+
+\begin{frame}{Le fuzzing historique: limitations}   \metroset{block=fill}
+  Même si les résultats sont édifiants, cette approche est très limitée:
+  \begin{itemize}
+    \item[$\triangleright$] Très faible couverture du programme.
+    \item[$\triangleright$] Aucune garantie structurelle dans la génération.
+    \item[$\triangleright$] Assez difficile d'identifier un défaut à partir
+      d'un crash.
+  \end{itemize}
+
+  \only<1>{
+  \begin{block}{Exemple}
+    Générer des fichiers vidéos pour \textsc{ffmpeg} va certainement
+    produire essentiellement des fichiers corrompus, et donc, toujours
+    la même erreur.
+  \end{block}}
+  \only<2>{
+    Il existe deux solutions principales à ces problèmes:
+    \begin{enumerate}
+      \item Générer des données satisfaisants une spécification
+        structurelle (e.g., grammaire, protocole), c'est l'approche \alert{\bf par génération}
+      \item Partir d'un corpus de données existants et y faire des
+        modifications mineures, c'est l'approche \alert{\bf par mutation}
+    \end{enumerate}
+  }
 \end{frame}
 
 \section{Fuzzing orienté génération}
 
 \begin{frame}{Le fuzzing orienté génération}   \metroset{block=fill}
-  {\it TODO}
+  Prenons la génération d'URL, la probabilité d'avoir une URL correcte
+  basée sur l'approche précédente est d'environ:
+  {\it TODO: calcul probas}
 \end{frame}
 
+\begin{frame}[fragile]{Le fuzzing orienté génération}   \metroset{block=fill}
+  Une solution très simple est de prendre en compte la \alert{\bf structure}
+  d'une URL:
+  \begin{enumerate}
+    \item Générer un protocole: \textsc{http} ou \textsc{https}
+    \item Générer un domaine hôte: une suite alphanumérique
+    \item Générer un chemin (optionnel): une suite alphanumérique
+  \end{enumerate}
+
+  On peut ensuite agglomérer les différentes composantes : \\
+
+  {
+  \centering
+  \verb|<protocol>://<domain>| \\
+  ou \\
+  \verb|<protocol>://<domain>/<path>| \\
+  }
+\end{frame}
+
+\begin{frame}[fragile]{Le fuzzing orienté génération}   \metroset{block=fill}
+  Toujours un peu limité vis-à-vis de la spécification complète.
+
+  \begin{columns}
+    \column{0.5\textwidth}
+    \begin{figure}
+      \includesvg[pretex=\tiny,scale=0.6]{img/rail_url}
+      \caption{Règle principale d'une url}
+    \end{figure}
+    \begin{figure}
+      \includesvg[pretex=\tiny,scale=0.6]{img/rail_scheme}
+      \caption{Règle du protocole (\textit{scheme})}
+    \end{figure}
+    \column{0.5\textwidth}
+    \begin{figure}
+      \includesvg[pretex=\tiny,scale=0.6]{img/rail_authority}
+      \caption{Règle du domaine (\textit{authority})}
+    \end{figure}
+    \begin{figure}
+      \includesvg[pretex=\tiny,scale=0.6]{img/rail_path}
+      \caption{Règle du chemin (\textit{path})}
+    \end{figure}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Le fuzzing orienté génération}   \metroset{block=fill}
+  On peut généraliser l'approche en générant l'URL recursivement
+  pour chacune des règles:
+  \begin{enumerate}
+    \item \verb|<scheme>://<authority><path>| \pause
+    \item \verb|http://<domain><path>|  \hfill \textit{(scheme)} \pause
+    \item \verb|http://<host>:<port><path>| \hfill \textit{(authority)} \pause
+    \item \verb|http://abc.def:<port><path>| \hfill \textit{(domain)} \pause
+    \item \verb|http://abc.def:123<path>| \hfill \textit{(port)} \pause
+    \item \verb|http://abc.def:123/<id>| \hfill \textit{(path)} \pause
+    \item \verb|http://abc.def:123/path| \hfill \textit{(id)}
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{Le fuzzing orienté génération}   \metroset{block=fill}
+  Fonctionne bien en pratique, mais quelques remarques :
+  \begin{itemize}
+    \item Difficile de contraindre une taille maximum, peut même produire des générations infinies.
+    \item Difficile de garantir une taille minimum.
+  \end{itemize}
+\end{frame}
+\begin{frame}[fragile]{Le fuzzing orienté génération}   \metroset{block=fill}
+  \begin{block}{Définition}
+    Le score d'une règle $X \rightarrow \alpha$ correspond au nombre ninimum
+    de symbols satisfaisant la règle (donc le chemin le plus court dans la descente récursive).
+  \end{block}
+  On peut avoir plusieurs variantes de la fonction de sélection pour un non-terminal:
+  \begin{enumerate}
+    \item Une sélection purement aléatoire (sans contrainte)
+    \item Une sélection sur la règle avec le plus haut score
+      \begin{itemize}
+        \item[$\triangleright$] Permet de favoriser une extension
+      \end{itemize}
+    \item Une sélection sur la règle avec le plus faible score
+      \begin{itemize}
+      \item[$\triangleright$] Permet de favoriser les terminaux
+      \end{itemize}
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{Le fuzzing orienté génération}   \metroset{block=fill}
+  Prenons un cas plus complexe: le fuzz de compilateurs.
+\end{frame}
 
 \section{Fuzzing orienté mutation}
 
@@ -210,8 +334,29 @@ fuzz 100000 -o outfile | sort
   {\it TODO}
 \end{frame}
 
+\section{Outillage et Pratique}
+
+\begin{frame}{Outils: fuzzers}   \metroset{block=fill}
+  {\it TODO}
+\end{frame}
+
+\begin{frame}{Outils: oracles implicites}   \metroset{block=fill}
+  \begin{itemize}
+    \item[$\triangleright$] \textsc{AddressSanitizer}
+    \item[$\triangleright$] \textsc{ThreadSanitize}
+  \end{itemize}
+\end{frame}
+
+
 \begin{frame}[standout]
   Des questions ?
 \end{frame}
+
+{
+  \metroset{sectionpage=none}
+  \begin{frame}[allowframebreaks,noframenumbering]{References}
+    \printbibliography
+  \end{frame}
+}
 
 \end{document}

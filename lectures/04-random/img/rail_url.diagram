@@ -1,0 +1,8 @@
+Diagram(
+	Sequence(
+                 NonTerminal('scheme'),
+                 '://',
+                 NonTerminal('authority'),
+                 NonTerminal('path')
+        )
+)

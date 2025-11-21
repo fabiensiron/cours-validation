@@ -1,0 +1,7 @@
+Diagram(
+	Sequence(
+                 Choice(0,
+                        'http','https',
+                        'ftp','ftps')
+        )
+)

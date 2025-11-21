@@ -1,0 +1,4 @@
+Diagram(
+	Optional(
+        Choice(0, '/', Sequence('/', NonTerminal('id'))))
+)
