@@ -31,7 +31,115 @@
 
 \section{Analyses Statiques}
 
-\section{Intuition}
+\begin{frame}{Analyse Statique}  \metroset{block=fill}
+  \begin{block}{Définition}
+    Analyse du programme à l'avance pour déterminer si une propriété
+    est vraie pour toutes les exécutions du programme.
+  \end{block}
+
+  L'exécution ne peut pas être dynamique car:
+  \begin{itemize}
+    \item[$\triangleright$] Les entrées du programme sont souvent inconnues
+    \item[$\triangleright$] L'analyse doit terminer
+    \item[$\triangleright$] Le temps d'analyse doit être raisonnable
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Analyse Statique}  \metroset{block=fill}
+  Deux approches historiques:
+  \begin{itemize}
+  \item \textbf{Avant les années 2000}: utilisation pour l'optimisation des programmes
+    \begin{itemize}
+      \item[$\triangleright$] Typage
+      \item[$\triangleright$] Optimisations dans les compilateurs
+      \item[$\triangleright$] \ldots
+    \end{itemize}
+  \item \textbf{Depuis les années 2000}: utilisation pour la fiabilité des programmes
+    \begin{itemize}
+    \item[$\triangleright$] Accès hors tableau
+    \item[$\triangleright$] Utilisation d'une variable sans déclaration ou initialisation
+      (voir précédant cours).
+    \item[$\triangleright$] \ldots
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Analyse Statique}  \metroset{block=fill}
+  Au cours précédent, on a vu les critères de couverture flot de donnée.
+  On peut en fait généraliser ce type d'approche à des analyses complètes, appelées flot
+  de données, très courantes dans les compilateurs.
+  \begin{itemize}
+    \item[$\triangleright$] Prenons l'analyse de vivacité pour la détection de code mort.
+  \end{itemize}
+
+  \begin{block}{Définition}
+  Une variable est vivante entre une définition et sa prochaine utilisation sans redéfinition.
+  \end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Analyse Statique: illustration}  \metroset{block=fill}
+  \textbf{Exemple:}
+  \begin{minted}[frame=lines,
+      framesep=2mm,
+      baselinestretch=1.2,
+      bgcolor=gray!20,
+      fontsize=\footnotesize,
+      linenos]{c}
+    x = 1; // x vivant, y non vivant
+    y = x + 1; // x vivant, y vivant
+    x = 2; // x non vivant, y vivant
+    x = y + 1; // x vivant, y vivant
+  \end{minted}
+\end{frame}
+\begin{frame}[fragile]{Analyse Statique: illustration}  \metroset{block=fill}
+  \textbf{Exemple:}
+  \begin{minted}[frame=lines,
+        framesep=2mm,
+        baselinestretch=1.2,
+        bgcolor=gray!20,
+        fontsize=\footnotesize,
+        linenos]{c}
+    x = 1; // x vivant, y non vivant
+    y = x + 1; // x vivant, y vivant
+    x = 2; // x non vivant, y vivant
+    x = y + 1; // x vivant, y vivant
+    if ( ... ) {
+      x = x + 1; // x vivant, y non vivant
+    } else {
+      z = x; // z vivant, x vivant, y non vivant
+    }
+  \end{minted}
+\end{frame}
+
+\begin{frame}[fragile]{Analyse Statique: vivacité}  \metroset{block=fill}
+  \[vivant(x := a, L) = \begin{cases} (L \setminus \{x\}) \cup FV(a) & si\;x \in L \\ L & si\;x \notin L \end{cases}\]
+  \[vivant(c_1; c_2, L) = vivant(c_1, (vivant(c_2, L))) \]
+  \[vivant(if\;b\;then\;c_1\;else\;c_2, L) = FV(b) \cup vivant(c_1, L) \cup vivant(c_2, L)) \]
+  \[vivant(while\;b\;do\;c, L) = FV(b) \cup FV(c) \cup L \]
+
+  \begin{block}{Définition}
+    Une définition peut être supprimée si la variable n'est pas vivante après l'affectation.
+  \end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Analyse Statique: utilisation du typage}  \metroset{block=fill}
+  Une autre approche intéressante s'appuie sur la surcharge du typage. Quelques exemples:
+  \begin{itemize}
+    \item \textbf{L'analyse de tainte} : on peut surcharger le type pour authoriser une donnée
+      ``teinte'' au travers du programme, typiquement une donnée privée.
+    \item \textbf{L'analyse de domaine} : on peut aussi surcharger le type pour spécifier le
+      domaine auquel appartient la donnée.
+      \begin{itemize}
+        \item[$\triangleright$] Dans Linux, on peut annoter les adresses mémoire par leur domaine
+          (e.g., \verb|void __user *ptr|) et vérifier avec l'outil \textsc{sparse} qu'il n'y a pas
+          d'utilisation de pointeurs douteuse.
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\section{Interprétation Abstraite}
+
+\section{Introduction à la Preuve de Programme}
 
 \begin{frame}[standout]
   Des questions ?
