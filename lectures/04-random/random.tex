@@ -128,7 +128,7 @@
       programme lorsque le processus est en \alert{ \bf boîte noire} ou bien peut être guidée par la
       couverture lorsque le processus est en \alert{\bf boîte blanche}.
       \begin{itemize}
-      \item[$\triangleright$] {\it Exemple: un générateur de nombre (boîte noire), un générateur intelligent
+      \item[$\triangleright$] {\it Exemple: un générateur de nombres (boîte noire), un générateur intelligent
         d'image regardant la couverture (boîte blanche) }
       \end{itemize}
   \end{enumerate}
@@ -309,7 +309,7 @@ fuzz 100000 -o outfile | sort
 \end{frame}
 
 \begin{frame}[fragile]{Le fuzzing orienté génération}   \metroset{block=fill}
-  On peut généraliser l'approche en générant l'URL recursivement
+  On peut généraliser l'approche en générant l'URL récursivement
   pour chacune des règles:
   \begin{enumerate}
     \item \verb|<scheme>://<authority><path>| \pause
@@ -331,8 +331,8 @@ fuzz 100000 -o outfile | sort
 \end{frame}
 \begin{frame}[fragile]{Le fuzzing orienté génération}   \metroset{block=fill}
   \begin{block}{Définition}
-    Le score d'une règle $X \rightarrow \alpha$ correspond au nombre ninimum
-    de symbols satisfaisant la règle (donc le chemin le plus court dans la descente récursive).
+    Le score d'une règle $X \rightarrow \alpha$ correspond au nombre minimum
+    de symboles satisfaisant la règle (donc le chemin le plus court dans la descente récursive).
   \end{block}
   On peut avoir plusieurs variantes de la fonction de sélection pour un non-terminal:
   \begin{enumerate}
