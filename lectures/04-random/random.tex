@@ -31,7 +31,7 @@
 \end{frame}
 
 \begin{frame}{Limites du test traditionnel}
-  Dans les deux derniers cours, on a vu:
+  Dans les deux derniers cours, on a vu :
   \begin{itemize}
     \item des techniques de sélection de tests fonctionnels (en boîte noire) pour tenter
       de limiter leur combinatoire.
@@ -81,6 +81,17 @@
 
 \begin{frame}{Le test aléatoire ou fuzzing}   \metroset{block=fill}
   \begin{block}{Définition}
+    Le \textit{Test aléatoire} est une technique de test qui exécute des suites d'instructions aléatoires afin de
+    provoquer des comportements inhabituels.
+  \end{block}
+  \begin{figure}
+    \includegraphics[scale=0.2]{img/monkey.png}
+    \caption{Monkey testing}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{Le test aléatoire ou fuzzing}   \metroset{block=fill}
+  \begin{block}{Définition}
     Le \textit{fuzzing} est une technique de test automatique qui exécute de manière répétée
     un programme avec des entrées générées dans le but de solliciter un comportement non attendu.
   \end{block}
@@ -115,20 +126,20 @@
 \begin{frame}{Le test aléatoire ou fuzzing}   \metroset{block=fill}
   Il existe plusieurs caractéristiques de fuzzing :
   \begin{enumerate}
-    \item \alert{\bf Le type de données}: les entrées peuvent être considérées comme \alert{ \bf structurées} ou non
+    \item \alert{\bf Le type de données} : les entrées peuvent être considérées comme \alert{ \bf structurées} ou non
       \begin{itemize}
-        \item[$\triangleright$] {\it Exemple: un flux audio (non structuré), du code source (structuré)}
+        \item[$\triangleright$] {\it Exemple : un flux audio (non structuré), du code source (structuré)}
       \end{itemize} \pause
-    \item \alert{\bf La génération de données}: les entrées peuvent être \alert{ \bf générées} directement
+    \item \alert{\bf La génération de données} : les entrées peuvent être \alert{ \bf générées} directement
       ou bien être issues d'une \alert{ \bf mutation } de données existantes
       \begin{itemize}
-      \item[$\triangleright$] {\it Exemple: une image transformée (mutation), un nombre (génération brute)}
+      \item[$\triangleright$] {\it Exemple : une image transformée (mutation), un nombre (génération brute)}
       \end{itemize} \pause
-    \item \alert{\bf La rétroaction }: le verdict peut dépendre uniquement du caractère observable du
+    \item \alert{\bf La rétroaction } : le verdict peut dépendre uniquement du caractère observable du
       programme lorsque le processus est en \alert{ \bf boîte noire} ou bien peut être guidée par la
       couverture lorsque le processus est en \alert{\bf boîte blanche}.
       \begin{itemize}
-      \item[$\triangleright$] {\it Exemple: un générateur de nombres (boîte noire), un générateur intelligent
+      \item[$\triangleright$] {\it Exemple : un générateur de nombres (boîte noire), un générateur intelligent
         d'image regardant la couverture (boîte blanche) }
       \end{itemize}
   \end{enumerate}
@@ -154,8 +165,8 @@
 
 \section{Fuzzing historique}
 
-\begin{frame}[fragile]{Le fuzzing historique: l'approche de Miller}   \metroset{block=fill}
-  Tout commence avec un banal TP de l'université du wisconsin:
+\begin{frame}[fragile]{Le fuzzing historique : l'approche de Miller}   \metroset{block=fill}
+  Tout commence avec un banal TP de l'université du wisconsin :
 
   \vspace{1em}
   \begin{aquote}{Pr. Miller}
@@ -173,8 +184,8 @@ fuzz 100000 -o outfile | sort
   \end{minted}
 \end{frame}
 
-\begin{frame}{Le fuzzing historique: l'approche de Miller}   \metroset{block=fill}
-  On parle de fuzzing historique (ou naïf), caractéristiques:
+\begin{frame}{Le fuzzing historique : l'approche de Miller}   \metroset{block=fill}
+  On parle de fuzzing historique (ou naïf), caractéristiques :
   \begin{itemize}
     \item Les données sont \textbf{non structurées}
       \begin{itemize}
@@ -191,7 +202,7 @@ fuzz 100000 -o outfile | sort
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Le fuzzing historique: l'approche de Miller}   \metroset{block=fill}
+\begin{frame}{Le fuzzing historique : l'approche de Miller}   \metroset{block=fill}
 %  Les résultats sont toutefois édifiants \footfullcite{miller1990}!
 
   % reference : https://www.paradyn.org/papers/fuzz.pdf TODO
@@ -223,8 +234,8 @@ fuzz 100000 -o outfile | sort
   \vspace{0.5em}
 \end{frame}
 
-\begin{frame}{Le fuzzing historique: limitations}   \metroset{block=fill}
-  Même si les résultats sont édifiants, cette approche est très limitée:
+\begin{frame}{Le fuzzing historique : limitations}   \metroset{block=fill}
+  Même si les résultats sont édifiants, cette approche est très limitée :
   \begin{itemize}
     \item[$\triangleright$] Très faible couverture du programme.
     \item[$\triangleright$] Aucune garantie structurelle dans la génération.
@@ -239,7 +250,7 @@ fuzz 100000 -o outfile | sort
     la même erreur.
   \end{block}}
   \only<2>{
-    Il existe deux solutions principales à ces problèmes:
+    Il existe deux solutions principales à ces problèmes :
     \begin{enumerate}
       \item Générer des données satisfaisant une spécification
         structurelle (e.g., grammaire, protocole), c'est l'approche \alert{\bf par génération}
@@ -254,7 +265,7 @@ fuzz 100000 -o outfile | sort
 \begin{frame}[fragile]{Le fuzzing orienté génération}   \metroset{block=fill}
   Prenons la génération d'URL, la probabilité d'avoir une URL préfixée par
   \verb|http://| de taille $10$ caractères et basée sur l'approche du Pr. Miller
-  est d'environ:
+  est d'environ :
   \vspace{2em}
   \[
     P = \left(\frac{1}{95}\right)^7 + \left(\frac{62}{95}\right)^3 \sim 1.10^{-14}
@@ -266,11 +277,11 @@ fuzz 100000 -o outfile | sort
 
 \begin{frame}[fragile]{Le fuzzing orienté génération}   \metroset{block=fill}
   Une solution très simple est de prendre en compte la \alert{\bf structure}
-  d'une URL:
+  d'une URL :
   \begin{enumerate}
-    \item Générer un protocole: \textsc{http} ou \textsc{https}
-    \item Générer un domaine hôte: une suite alphanumérique
-    \item Générer un chemin (optionnel): une suite alphanumérique
+    \item Générer un protocole : \textsc{http} ou \textsc{https}
+    \item Générer un domaine hôte : une suite alphanumérique
+    \item Générer un chemin (optionnel) : une suite alphanumérique
   \end{enumerate}
 
   On peut ensuite agglomérer les différentes composantes : \\
@@ -310,7 +321,7 @@ fuzz 100000 -o outfile | sort
 
 \begin{frame}[fragile]{Le fuzzing orienté génération}   \metroset{block=fill}
   On peut généraliser l'approche en générant l'URL récursivement
-  pour chacune des règles:
+  pour chacune des règles :
   \begin{enumerate}
     \item \verb|<scheme>://<authority><path>| \pause
     \item \verb|http://<domain><path>|  \hfill \textit{(scheme)} \pause
@@ -334,7 +345,7 @@ fuzz 100000 -o outfile | sort
     Le score d'une règle $X \rightarrow \alpha$ correspond au nombre minimum
     de symboles satisfaisant la règle (donc le chemin le plus court dans la descente récursive).
   \end{block}
-  On peut avoir plusieurs variantes de la fonction de sélection pour un non-terminal:
+  On peut avoir plusieurs variantes de la fonction de sélection pour un non-terminal :
   \begin{enumerate}
     \item Une sélection purement aléatoire (sans contrainte)
     \item Une sélection sur la règle avec le plus haut score
@@ -349,7 +360,7 @@ fuzz 100000 -o outfile | sort
 \end{frame}
 
 \begin{frame}[fragile]{Le fuzzing orienté génération}   \metroset{block=fill}
-  Prenons la génération d'un système d'équation:
+  Prenons la génération d'un système d'équation :
   \begin{itemize}
     \item \verb|aiB5 = 42 * (64 - 1 * 2 /1)| \hfill \textit{$\triangleright$ OK} \pause
     \item \verb|_7hb = (2 * 42) | \hfill \textit{$\triangleright$ OK} \pause
@@ -366,9 +377,9 @@ fuzz 100000 -o outfile | sort
 \end{frame}
 
 \begin{frame}[fragile]{Le fuzzing orienté génération}   \metroset{block=fill}
-  Deux solutions principales existent:
+  Deux solutions principales existent :
   \begin{itemize}
-  \item \textit{``The hard way:''} les grammaires à attributs ou avec contraintes.
+  \item \textit{``The hard way''} : les grammaires à attributs ou avec contraintes.
     \begin{itemize}
       \item[$\triangleright$] \textbf{Isla} est un outil permettant de générer une grammaire
         avec des contraintes \footfullcite{steinhofel2022}.
@@ -388,14 +399,14 @@ h := 0
 e := 4
     \end{minted}
 
-  \item \textit{``The easy way:''} se concentrer sur un seul langage et faire un fuzzer
+  \item \textit{``The easy way''} : se concentrer sur un seul langage et faire un fuzzer
     dédié.
   \end{itemize}
   \vspace{2em}
 \end{frame}
 
-\begin{frame}[fragile]{Le fuzzing orienté génération: csmith}   \metroset{block=fill}
-  Génération ad-hoc de code C \footfullcite{yang2011}. Difficultés:
+\begin{frame}[fragile]{Le fuzzing orienté génération : csmith}   \metroset{block=fill}
+  Génération ad-hoc de code C \footfullcite{yang2011}. Difficultés :
   \begin{itemize}
     \item \textit{Integer Safety}
     \item \textit{Type Safety}
@@ -406,9 +417,9 @@ e := 4
   \end{itemize}
 \end{frame}
 
-\begin{frame}[fragile]{Le fuzzing orienté génération: csmith}   \metroset{block=fill}
+\begin{frame}[fragile]{Le fuzzing orienté génération : csmith}   \metroset{block=fill}
   \textsc{csmith} ne génère pas d'oracles (mis à part les crashs), mais permet le test
-  différentiel:
+  différentiel :
   \begin{figure}
     \centering
   \begin{tikzpicture}
@@ -438,7 +449,7 @@ e := 4
   \end{figure}
 \end{frame}
 
-\begin{frame}[fragile]{Le fuzzing orienté génération: csmith}   \metroset{block=fill}
+\begin{frame}[fragile]{Le fuzzing orienté génération : csmith}   \metroset{block=fill}
   \begin{figure} \centering
   \begin{tabular}{c||c|c}
     & \textbf{GCC} (3.0-4.5) & \textbf{LLVM} (1.9-2.8) \\ \hline \hline
@@ -455,7 +466,7 @@ e := 4
 \section{Fuzzing orienté mutation}
 
 \begin{frame}{Le fuzzing orienté mutation}   \metroset{block=fill}
-  Le fuzzing par génération a cependant des limites:
+  Le fuzzing par génération a cependant des limites :
   \begin{itemize}
     \item Comment faire pour générer une entrée dont la structure n'est pas connue (ou que partiellement) ?
       \begin{itemize}
@@ -479,15 +490,15 @@ e := 4
     Une \textbf{mutation} est un ensemble de modifications mineures sur des données
     \textbf{valides existantes}, souvent guidées par des informations de couverture.
   \end{block}
-  Exemples de mutation:
+  Exemples de mutation :
   \begin{itemize}
-    \item Mutations binaires: \textit{bit-flip}
-    \item Mutations arithmétiques: incréments, changement de signe
-    \item Mutations structurelles: \textit{splice} (recombinaisons de données)
+    \item Mutations binaires : \textit{bit-flip}
+    \item Mutations arithmétiques : incréments, changement de signe
+    \item Mutations structurelles : \textit{splice} (recombinaisons de données)
   \end{itemize}
 \end{frame}
 
-\begin{frame}[fragile]{Le fuzzing orienté mutation: illustration}   \metroset{block=fill}
+\begin{frame}[fragile]{Le fuzzing orienté mutation : illustration}   \metroset{block=fill}
   \begin{columns}
     \column{0.5\textwidth}
     \begin{figure}
@@ -512,8 +523,8 @@ e := 4
   \end{columns}
 \end{frame}
 
-\begin{frame}[fragile]{Le fuzzing orienté mutation: illustration}   \metroset{block=fill}
-  Cependant, les mutations successives peuvent arriver rapidement à des problèmes:
+\begin{frame}[fragile]{Le fuzzing orienté mutation : illustration}   \metroset{block=fill}
+  Cependant, les mutations successives peuvent arriver rapidement à des problèmes :
   \begin{enumerate}
     \item \verb|http://www.google.fr|
     \item \verb|http://www.gooogle.fr|
@@ -528,7 +539,7 @@ e := 4
   \end{enumerate}
 \end{frame}
 
-\begin{frame}[fragile]{Le fuzzing orienté mutation: rétroaction}   \metroset{block=fill}
+\begin{frame}[fragile]{Le fuzzing orienté mutation : rétroaction}   \metroset{block=fill}
   Dans les exemples précédents, il est facile d'arriver sur des données corrompues
   ou n'améliorant pas la couverture du programme.
   \begin{itemize}
@@ -537,7 +548,7 @@ e := 4
       les autres.
   \end{itemize}
 
-  Exemple d'orchestration pour la couverture:
+  Exemple d'orchestration pour la couverture :
   \begin{minted}[frame=lines,
       framesep=2mm,
       baselinestretch=1.2,
@@ -550,8 +561,20 @@ e := 4
   \end{minted}
 \end{frame}
 
-\begin{frame}{Le fuzzing orienté mutation: AFL}   \metroset{block=fill}
-  American Fuzzy Lop:
+\begin{frame}{Le fuzzing orienté mutation : AFL} \metroset{block=fill}
+  \begin{enumerate}
+    \item ALF ou American Fuzzy Lop
+    \item Fuzzer basé sur la mutation avec une utilisation de la couverture
+    \item Très configurable (stratégies, types d'entrée, ...)
+  \end{enumerate}
+  \begin{figure}
+    \includegraphics[scale=0.2]{img/afl-console.png}
+    \caption{Console AFL}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{Le fuzzing orienté mutation : AFL}   \metroset{block=fill}
+  American Fuzzy Lop :
   \begin{figure}
 %  \hspace{-5em}
   \begin{tikzpicture}
@@ -580,13 +603,90 @@ e := 4
   \end{figure}
 \end{frame}
 
-%% \begin{frame}{Outils: oracles implicites}   \metroset{block=fill}
+%% \begin{frame}{Outils : oracles implicites}   \metroset{block=fill}
 %%   \begin{itemize}
 %%     \item[$\triangleright$] \textsc{AddressSanitizer}
 %%     \item[$\triangleright$] \textsc{ThreadSanitize}
 %%   \end{itemize}
 %% \end{frame}
 
+\section{Exemple de vunérabilité trouvée}
+
+\begin{frame}{Exemple de vunérabilité trouvée : iPhone (2007)}   \metroset{block=fill}
+  \begin{enumerate}
+      \item Des chercheurs réussissent à hacker l'iPhone 2 semaines après sa sortie
+      \item Ils trouvent un exploit qui permet de récupèrer les fichiers utilisateurs à distance
+      \item Ils informent Apple qui corrige la vunérabilité peu après
+  \end{enumerate}
+  \begin{figure}
+      \includegraphics[scale=0.2]{img/iphone.png}
+      \caption{Annonce de la sortie de l'iPhone}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{Exemple de vunérabilité trouvée : iPhone (2007)}   \metroset{block=fill}
+  \begin{enumerate}
+      \item L'iPhone fait tourner une version réduite et customisée de Mac OS X sur un CPU ARM
+      \item La sécurité est garantie par les restrictions pour executer les applications tierces
+      \item Seul du code Javascript peut être exécuté dans Safari dans un environnement "sandbox"
+      \item Mais tous les processus possèdent les droits administrateurs
+  \end{enumerate}
+
+  \vspace{1em}
+  \begin{aquote}{Charlie Miller}
+    However, there are serious problems with the design and implementation of security on the
+iPhone. The most glaring is that all processes of interest run with administrative privileges
+  \end{aquote}
+  \footfullcite{ise2007}
+\end{frame}
+
+\begin{frame}{Exemple de vunérabilité trouvée : iPhone (2007)}   \metroset{block=fill}
+    Déroulement de l'attaque :
+    \begin{enumerate}
+      \item Safari télécharge une page web malicieuse
+      \item Du code est exécuté avec les priviléges administrateur
+      \item Lit les SMS, le carnet d'adresse, etc...
+      \item Transmet les infromations au hacker
+      \item Permet de pouvoir manipuler le téléphone à distance
+  \end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Exemple de vunérabilité trouvée : iPhone (2007)}   \metroset{block=fill}
+    Webkit :
+    \begin{enumerate}
+      \item Base de code de toutes les appliations web d'Apple
+      \item Open source
+      \item La méthode de test est donnée
+  \end{enumerate}
+  \begin{figure}
+      \includegraphics[scale=0.2]{img/webkit-test.png}
+      \caption{Extrait des sources de Webkit}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{Exemple de vunérabilité trouvée : iPhone (2007)}   \metroset{block=fill}
+    En utilisant un outil pour avoir la couverture (Icov) :
+    \begin{enumerate}
+      \item Seulement 59.3 % du code couvert (13 622 lignes de JavaScriptCore)
+      \item Le coeur est couvert à 79.3 %
+      \item Perl Compatible Regular Expression (PCRE) à 54.7 % (représente 17 % du code)
+  \end{enumerate}
+  \begin{figure}
+      \includegraphics[scale=0.2]{img/webkit-coverage.png}
+      \caption{Couverture des tests de Webkit}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{Exemple de vunérabilité trouvée : iPhone (2007)}   \metroset{block=fill}
+    \begin{enumerate}
+      \item Après un peu test, ils découvrent qu'il est facile de faire crasher Safari en envoyant des données malformées (via de Core Dump)
+      \item Ils ne possèdent pas dde debuger ARM, ils ne peuvent donc pas savoir ce que font les instrucions qu'ils executent
+      \item Ils générent un premier corpus de shellcode après avoir utiliser un cross-compilateur ARM
+      \item Ils écrivent un mini fuzzer pour générer du shellcodes
+      \item Et arrivent en très peu de temps à trouver un exploit valide
+  \end{enumerate}
+\end{frame}
 
 \begin{frame}[standout]
   Des questions ?
