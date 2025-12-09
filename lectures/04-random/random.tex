@@ -681,7 +681,7 @@ iPhone. The most glaring is that all processes of interest run with administrati
 \begin{frame}{Exemple de vunérabilité trouvée : iPhone (2007)}   \metroset{block=fill}
     \begin{enumerate}
       \item Après un peu test, ils découvrent qu'il est facile de faire crasher Safari en envoyant des données malformées (via de Core Dump)
-      \item Ils ne possèdent pas dde debuger ARM, ils ne peuvent donc pas savoir ce que font les instrucions qu'ils executent
+      \item Ils ne possèdent pas de debuger ARM, ils ne peuvent donc pas savoir ce que font les instrucions qu'ils executent
       \item Ils générent un premier corpus de shellcode après avoir utiliser un cross-compilateur ARM
       \item Ils écrivent un mini fuzzer pour générer du shellcodes
       \item Et arrivent en très peu de temps à trouver un exploit valide
