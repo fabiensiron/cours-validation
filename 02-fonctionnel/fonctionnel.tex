@@ -1,0 +1,335 @@
+\documentclass[10pt,aspectratio=169]{beamer}
+
+\usetheme[progressbar=frametitle]{metropolis}
+
+\usepackage{preamble}
+\usepackage{tikz-3dplot}
+
+\graphicspath{ {./img/} }
+
+\addbibresource{fonctionnel.bib}
+%\bibliographystyle{abbrv}
+
+
+\title{Test \& Validation Logicielle}
+\subtitle{Le test fonctionnel : en boîte noire}
+% \date{\today}
+\date{}
+\author{\textbf{Fabien Siron}}
+\institute{EPITA, CEA List, Laboratoire de Sécurité et Sûreté des Logiciels (LSL) \\
+           \texttt{fabien.siron@epita.fr}}
+\titlegraphic{\includegraphics[height=1.5cm]{list.png}\includegraphics[height=1.2cm]{Epita.png}}
+
+\begin{document}
+
+\maketitle
+
+\begin{frame}{Table of contents}
+  \setbeamertemplate{section in toc}[sections numbered]
+  \tableofcontents%[hideallsubsections]
+\end{frame}
+
+\section{Rappels et problématique}
+
+\begin{frame}[fragile]{Rappels} \metroset{block=fill}
+  \begin{block}{Test fonctionnel (ou \textit{black-box})}
+    On valide le comportement d'un composant logiciel en se basant
+    uniquement sur son interface et sa spécification.
+  \end{block}
+
+  \begin{block}{Test structurel (ou \textit{white-box})}
+    On valide le comportement d'un composant logiciel en se basant
+    aussi sur sa structure.
+  \end{block}
+
+  \begin{itemize}
+  \item[$\triangleright$] Aujourd'hui, on se focalise sur les approches
+    fonctionnelles (sans regarder le contenu du logiciel donc).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Rappels} \metroset{block=fill}
+  \begin{figure}
+    \centering
+  \begin{tikzpicture}
+    \node[mrect,fill=hanblue, text=white,
+      minimum width=3cm, minimum height=1.5cm](f1) {$f$};
+    \draw[<-, very thick]
+      ($(0,0cm)+(f1.west)$) -- ++(-2, 0) node[anchor=east] {Entrées};
+    \draw[->, very thick]
+      ($(0,0cm)+(f1.east)$) -- ++(2, 0) node[anchor=west] {Sorties};
+
+    \node[mrect,fill=white, text=white,
+      minimum width=3cm, minimum height=1.5cm](f2)
+         [below=3cm of f1]{};
+    \draw[<-, very thick]
+      ($(0,0cm)+(f2.west)$) -- ++(-2, 0) node[anchor=east] {Entrées};
+    \draw[->, very thick]
+      ($(0,0cm)+(f2.east)$) -- ++(2, 0) node[anchor=west] {Sorties};
+
+    \draw[dotted,thick]
+      ($(-6cm,-2cm)+(f1)$) -- ++(14, 0);
+    \node[cloud, draw, fill=gray!20, aspect=2](spec)
+         [below left=0.5cm and 1cm of f1] {Spécification};
+    \draw[->,dashed] (spec) -- (f1);
+    \draw[->,dashed] (spec) -- (f2);
+
+    \node[rectangle,thick,fill=hanblue, minimum width=0.2cm](n1)
+         [below left=3.65cm and -1.3cm of f1] {};
+    \node[diamond,thick,fill=hanblue, minimum width=0.2cm](n2)
+         [left=0.2cm of n1] {};
+    \node[diamond,thick,fill=hanblue, minimum width=0.2cm](n3)
+         [right=0.2cm of n1] {};
+    \node[rectangle,thick,fill=hanblue, minimum width=0.2cm](n4)
+         [right=0.2cm of n3] {};
+    %\node[rectangle,thick,fill=hanblue, minimum width=0.2cm](n5)
+    %     [above=0.2cm of n3] {};
+    \node[rectangle,thick,fill=hanblue, minimum width=0.2cm](n6)
+         [above=0.2cm of n2] {};
+    \node[rectangle,thick,fill=hanblue, minimum width=0.2cm](n7)
+         [below=0.2cm of n2] {};
+
+    \draw[->] (n2) -- (n1);
+    \draw[->] (n1) -- (n3);
+    \draw[->] (n3) -- (n4);
+    \draw[->] (n3) |- (n6);
+    %\draw[->] (n5) -- (n6);
+    \draw[->] (n6) -- (n2);
+    \draw[->] (n2) -- (n7);
+
+    \node[](l1) [above=0cm of f1] {\textit{Black-box}};
+    \node[](l2) [below=0cm of f2] {\textit{White-box}};
+  \end{tikzpicture}
+  \end{figure}
+\end{frame}
+
+\begin{frame}[fragile]{Objectifs du cours} \metroset{block=fill}
+  \begin{itemize}
+  \item Aborder des techniques de sélection d'un jeu de test, sans
+    connaissance de l'implémentation d'un logiciel
+  \item Comprendre la difficulté d'une approche complète
+  \item Stratégies de partitionnement
+  \item Stratégies de réduction combinatoire
+  \item Techniques orientées logique et états
+  \end{itemize}
+\end{frame}
+
+\section{Approche naïve}
+
+\begin{frame}[fragile]{Approche naïve} \metroset{block=fill}
+  \begin{block}{Combinatoire d'un test}
+    Soit un composant $F$ avec $n$ entrées, $i_1$, $i_2$ \ldots $i_n$,
+    définis sur les domaines $D_1$, $D_2$, \ldots $D_n$.
+
+    \begin{figure}
+    \centering
+    \begin{tikzpicture}
+      \node[mrect,fill=hanblue, text=white,
+            minimum width=2cm, minimum height=1cm](f) {$f$};
+      \draw[<-] ($(0,0.3cm)+(f.west)$) -- ++(-1, 0) node[anchor=east] {$i_1$};
+      \draw[<-] ($(0,0.1cm)+(f.west)$) -- ++(-1, 0) node[anchor=east] {$i_2$};
+      \path ($(0,-0.1cm)+(f.west)$) -- ++(-0.5, 0) node[anchor=east] {$\ldots$};
+      \draw[<-] ($(0,-0.3cm)+(f.west)$) -- ++(-1, 0) node[anchor=east] {$i_n$};
+
+      \draw[->] ($(0,0.3cm)+(f.east)$) -- ++(1, 0);
+      \draw[->] ($(0,0.1cm)+(f.east)$) -- ++(1, 0);
+      \path ($(0,-0.1cm)+(f.east)$) -- ++(0.5, 0) node[anchor=west] {$\ldots$};
+      \draw[->] ($(0,-0.3cm)+(f.east)$) -- ++(1, 0);
+    \end{tikzpicture}
+    \end{figure}
+    \only<2->{
+    Le nombre de tests nécessaires est le suivant
+    \[
+    N = \prod_{i = 1}^{n} |D_i|
+    \]
+    }
+  \end{block}
+  \only<3->{
+  \begin{itemize}
+  \item[$\triangleright$] Croissance exponentielle avec le nombre de paramètres.
+  \item[$\triangleright$] Nombre conceptuellement infini pour des domaines continues (réels).
+  \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}[fragile]{Approche naïve: exemple} \metroset{block=fill}
+\end{frame}
+
+\section{Stratégie de partionnement}
+
+\begin{frame}[fragile]{Partionnement} \metroset{block=fill}
+  Il arrive très souvent que pour deux ensembles d'entrée, on
+  exécute quasiment les mêmes instructions dans notre programme.
+  \vspace{1em}
+  \begin{itemize}
+  \item[$\triangleright$] Une solution très simple : factoriser les
+    cas de tests présentants des comportements homogènes.
+  \end{itemize}
+
+  \begin{block}{Définition: partitions}
+    Considérons un paramètre $p$ de domaine $D$. Un partitionnement
+    de $D$ est un ensemble $\{D_1,\,D_2\,\ldots D_n\}$ tel que:
+    \begin{enumerate}
+    \item $D_i \subseteq D$.
+    \item $\forall i \, \forall j, i \leq j \leq n \land i \neq j$, $D_i$ et $D_j$ sont disjoints.
+    \item $\{D_1,\,D_2,\,\ldots D_n\}$ est complet.
+    \end{enumerate}
+  \end{block}
+
+\end{frame}
+
+\begin{frame}[fragile]{Partionnement} \metroset{block=fill}
+  Considérons que le domaine $D$ d'une entrée $i$ peut être
+  décomposée en \alert{ \bf partitions} présentants des comportements
+  homogènes. La procédure est la suivante :
+
+  \begin{enumerate}
+  \visible<1->{\item Identifier les partitions}
+  \visible<2->{\item Découper le domaine d'entrée par partition}
+  \visible<3->{\item Identifier les partitions contenant les valeurs erronées}
+  \visible<4->{\item Extraire une valeur par partition pour les tests nominaux}
+  \visible<5->{\item Extraire une valeur par partition pour les tests d'erreurs}
+  \end{enumerate}
+  \begin{figure}
+    \centering
+    \begin{tikzpicture}[scale=0.8]
+      \filldraw[color=gray!80, fill=lightgray, very thick]
+        (0, 0) ellipse (4cm and 2cm);
+
+      \filldraw[color=red!80, fill=red!50, very thick]
+        (-3.5,-0.2) circle (0.3);
+      \filldraw[color=red!80, fill=red!50, very thick]
+        (-3.0,0.6) circle (0.3);
+      \filldraw[color=red!80, fill=red!50, very thick]
+        (-2.3,1.2) circle (0.3);
+
+      \filldraw[color=green!80, fill=green!50, very thick]
+        (-2.2,-1) circle (0.3);
+      \filldraw[color=green!80, fill=green!50, very thick]
+        (-2,0) circle (0.3);
+      \filldraw[color=green!80, fill=green!50, very thick]
+        (-1.4,1) circle (0.3);
+      \filldraw[color=green!80, fill=green!50, very thick]
+        (-1.0,0) circle (0.3);
+      \filldraw[color=green!80, fill=green!50, very thick]
+        (-1.2,-1) circle (0.3);
+      \filldraw[color=green!80, fill=green!50, very thick]
+        (-0.2,-0.5) circle (0.3);
+      \filldraw[color=green!80, fill=green!50, very thick]
+        (0,-1.5) circle (0.3);
+
+      \filldraw[color=orange!80, fill=orange!50, very thick]
+        (0.9,-1) circle (0.3);
+      \filldraw[color=orange!80, fill=orange!50, very thick]
+        (0.5,0.2) circle (0.3);
+      \filldraw[color=orange!80, fill=orange!50, very thick]
+        (-0.3,1) circle (0.3);
+      \filldraw[color=orange!80, fill=orange!50, very thick]
+        (1.6,0.2) circle (0.3);
+      \filldraw[color=orange!80, fill=orange!50, very thick]
+        (1.0,1) circle (0.3);
+      \filldraw[color=orange!80, fill=orange!50, very thick]
+        (2.7,0.2) circle (0.3);
+      \filldraw[color=orange!80, fill=orange!50, very thick]
+        (2.2,1) circle (0.3);
+
+      \filldraw[color=blue!80, fill=blue!50, very thick]
+        (2.8,-0.7) circle (0.3);
+      \filldraw[color=blue!80, fill=blue!50, very thick]
+        (1.9,-1.2) circle (0.3);
+
+      \only<2->{
+      \draw[color=gray, very thick]
+        (-3.5,-1) .. controls (-2.5,0) and (-2,0.5) .. (-1.7,1.8);
+      \draw[color=gray, very thick]
+        (0.6,-2.0) .. controls (0.7,0) and (-1.2,0.7) .. (-1.0,1.9);
+      \draw[color=gray, very thick]
+        (1.5,-1.9) .. controls (1,-1.0) and (1.5,0) .. (4.0,-0.3);
+      }
+
+      \only<3->{
+      \draw[color=gray, very thick] (-3, -0.5) -- (-4.0, -0);
+      \draw[color=gray, very thick] (-2.5, 0) -- (-3.8, 0.7);
+      \draw[color=gray, very thick] (-2.1, 0.6) -- (-3.2, 1.2);
+
+      \draw[color=gray, very thick] (2.6, -1.5) -- (1.6, -0.7);
+      \draw[color=gray, very thick] (3.3, -1.2) -- (2.2, -0.3);
+      }
+
+      \only<4->{
+      \draw[color=white, very thick]
+        (1.0,1) circle (0.3);
+      \draw[color=white, very thick]
+        (-1.0,0) circle (0.3);
+      }
+      \only<5->{
+      \draw[color=white, very thick]
+        (-3.0,0.6) circle (0.3);
+      \draw[color=white, very thick]
+        (1.9,-1.2) circle (0.3);
+      }
+    \end{tikzpicture}
+    \label{Partitionnement du domaine $D$ pour l'entrée $i$}
+  \end{figure}
+
+\end{frame}
+
+\begin{frame}[fragile]{Partionnement : exemple} \metroset{block=fill}
+\end{frame}
+
+\begin{frame}[fragile]{Partionnement : avantages et limitations} \metroset{block=fill}
+  Avantages:
+  \begin{itemize}
+  \item Fonctionne assez bien sur des plages de valeurs (e.g., numériques)
+  \item Permet de réduire un cardinal à son nombre de partitions
+  \end{itemize}
+  \vspace{1em}
+  Désavantages:
+  \begin{itemize}
+  \item Ne fonctionne généralement pas dans le cas de types énumérés
+    (e.g., modes de fonctionnement)
+  \item Ne permet pas toujours (en se basant sur la spécification)
+    d'identifier des partitions liées à un traitement spécifique interne.
+  \end{itemize}  
+\end{frame}
+
+\begin{frame}[fragile]{Analyse aux limites} \metroset{block=fill}
+  Pour un domaine $D$ correspondant à un paramètre $p$, il arrive
+  souvent que les comportements aux bornes soient des cas spécifiques
+  (e.g., pour la détection d'overflow).
+  \vspace{2em}
+  \begin{itemize}
+  \item[$\triangleright$] Dans ce cas, le partionnement est insuffisant,
+    car il est peu probable de sélectionner ces cas.
+  \item[$\triangleright$] En pratique, on rajoute donc souvent des
+    partitions ne contenant qu'une valeur pour les cas limites, c'est
+    \alert{\bf l'analyse aux limites}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Analyse aux limites} \metroset{block=fill}
+  \begin{block}{Définition: limites}
+    Considérons un paramètre $p$ de domaine $D$. Si $D$ est ordonné,
+    alors on rajoute alors deux partitions $D_{min}$ et $D_{max}$ tel que :
+    \[D_{min} = { min(D) }\]
+    \[D_{max} = { max(D) }\]
+  \end{block}
+  \vspace{2em}
+  \begin{itemize}
+  \item[$\triangleright$] Dans le cas de domaines non ordonnés,
+    cette approche n'est pas possible.
+  \item[$\triangleright$] Dans le cas de domaines ordonnés contenant
+    plusieurs partitions, alors l'analyse aux limites doit être faites
+    sur chaque partition.
+  \end{itemize}
+\end{frame}
+
+\section{Réduction combinatoire}
+\section{Techniques orientées logiques et états}
+\section{Bilan}
+
+\begin{frame}[standout]
+  Des questions ?
+\end{frame}
+
+\end{document}

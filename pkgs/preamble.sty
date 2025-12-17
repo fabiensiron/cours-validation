@@ -1,0 +1,69 @@
+\ProvidesPackage{preamble}
+
+\usepackage{appendixnumberbeamer}
+
+\setbeamercovered{transparent}
+
+% algorithms
+
+\usepackage[noend]{algpseudocode}
+\usepackage{algorithm}
+
+\renewcommand{\algorithmicprocedure}{\textbf{procédure}}
+\renewcommand{\algorithmicif}{\textbf{si}}
+\renewcommand{\algorithmicthen}{\textbf{alors}}
+\renewcommand{\algorithmicelse}{\textbf{sinon}}
+
+% colors
+
+\definecolor{arsenic}{rgb}{0.23,0.27,0.29}
+\definecolor{fluorescentorange}{rgb}{1.0,0.75,0}
+\definecolor{deepcarrotorange}{rgb}{0.91,0.41,0.17}
+\definecolor{hanblue}{rgb}{0.27,0.42,0.81}
+\definecolor{cambridgeblue}{rgb}{0.64, 0.76, 0.68}
+\definecolor{darkolivegreen}{rgb}{0.33, 0.42, 0.18}
+\definecolor{darkred}{rgb}{0.55, 0.0, 0.0}
+
+% tikz environment
+
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usetikzlibrary{decorations.pathreplacing}
+\usetikzlibrary{shapes.symbols}
+\usetikzlibrary{shapes.geometric}
+\usetikzlibrary{overlay-beamer-styles}
+
+\tikzstyle{mrect}=[rectangle,rounded corners,thick,draw=black,text centered,align=center,%
+  text width=2cm, minimum height=2em]
+
+\tikzset{
+  faded/.style={opacity=.18, text opacity=.5},     % faint but still visible
+  highlight/.style={opacity=1, text opacity=1},
+  highlight on/.style args={<#1>}{alt=<#1>{highlight}{faded}},
+}
+
+\usepackage{pgfplots}
+\usepgfplotslibrary{dateplot}
+
+\usepackage{booktabs}
+\usepackage[scale=2]{ccicons}
+
+% quoting environment
+
+\usepackage[style=british]{csquotes}
+
+\def\signed #1{{\leavevmode\unskip\nobreak\hfil\penalty50\hskip1em
+  \hbox{}\nobreak\hfill #1%
+  \parfillskip=0pt \finalhyphendemerits=0 \endgraf}}
+
+\newsavebox\mybox
+\newenvironment{aquote}[1]
+  {\savebox\mybox{#1}\begin{quote}\openautoquote\hspace*{-.7ex}}
+  {\unskip\closeautoquote\vspace*{1mm}\signed{\usebox\mybox}\end{quote}}
+
+
+\usepackage{xspace}
+\newcommand{\themename}{\textbf{\textsc{metropolis}}\xspace}
+
+\usepackage[style=authoryear]{biblatex}
+
