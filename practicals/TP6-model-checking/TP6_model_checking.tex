@@ -1,0 +1,161 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[top = 2.5cm, bottom = 2.5cm, left = 2.5cm, right = 2.5cm]{geometry} 
+\usepackage{multirow} % Multirow is for tables with multiple rows within one cell.
+\usepackage{booktabs} % For even nicer tables.
+\usepackage{graphicx} 
+\usepackage{setspace}
+\usepackage{array}
+\setlength{\parindent}{0in}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{amsfonts}
+\usepackage{tikz}
+
+\pagestyle{fancy} % With this command we can customize the header style.
+\fancyhf{} % This makes sure we do not have other information in our header or footer.
+\lhead{\footnotesize Test \& Validation 2025: TP 6}% \lhead puts text in the top left corner. \footnotesize sets our font to a smaller size.
+%\rhead works just like \lhead (you can also use \chead)
+\rhead{\footnotesize F. Siron \& C. Vigourt} %<---- Fill in your lastnames.
+% Similar commands work for the footer (\lfoot, \cfoot and \rfoot).
+% We want to put our page number in the center.
+\cfoot{\footnotesize \thepage} 
+
+\newcommand{\nat}{\mathbb{N}^*}
+
+\title{TP-6}
+\author{fabiensiron }
+\date{Décembre 2025}
+
+\begin{document}
+\thispagestyle{empty} % This command disables the header on the first page. 
+
+\begin{tabular}{>{\raggedleft\arraybackslash}p{15.5cm}} % This is a simple tabular environment to align your text nicely 
+{\large \bf Test \& Validation} \\
+{EPITA, GISTRE, Année 2025} \\
+\end{tabular}
+\\
+\begin{tabular}{p{15.5cm}}
+\hline % \hline produces horizontal lines.
+{\it Fabien Siron, Corentin Vigourt } \\
+{\it fabien.siron@epita.fr, corentin.vigourt@epita.fr }
+\\
+\end{tabular} % Our tabular environment ends here.
+
+\vspace*{0.3cm} % Now we want to add some vertical space in between the line and our title.
+
+\begin{center} % Everything within the center environment is centered.
+	{\Large \bf TP 6 - Model-Checking} % <---- Don't forget to put in the right number
+	\vspace{2mm}
+
+	{ Décembre 2025 }
+        % YOUR NAMES GO HERE
+	%{\bf Name 1 (xx\%), Name 2 (xx\%) (\& Name 3 (xx\%))} % <---- Fill in your names here!
+
+\end{center}
+
+\vspace{0.4cm}
+
+{ \it Le rendu se fera dans une archive zip ou tar.gz sur Moodle et doit se baser sur l'archive distribuée. }
+
+\section*{Préambule}
+
+Commencez par installer l'outil \textit{Kind2} (https://github.com/kind2-mc/kind2). Il existe deux solutions :
+\begin{itemize}
+  \item Installer manuellement l'outil :
+    \begin{enumerate}
+        \item Installer le solveur \textit{Z3} via le package manager de votre
+        distribution ou bien via \textit{opam}.
+        \item Télécharger l'exécutable \textit{Kind2} : https://github.com/kind2-mc/kind2/releases/tag/v2.0.0
+    \end{enumerate}
+  \item Installer l'outil via \textit{Docker} :
+    \begin{enumerate}
+      \item Télécharger l'image : \texttt{docker pull kind2/kind2}
+      \item Tester l'outil : \texttt{docker run -v \$(pwd):/root kind2/kind2 <options> /root/<file>}
+    \end{enumerate}
+\end{itemize}
+
+\section*{Exercice 1 : compteur binaire}
+
+%Questions:
+\begin{enumerate}
+\item Ecrivez un compteur décimal avec le prototype suivant :\\
+\texttt{node dcounter(reset : bool; const modulo : int) returns (out : int)}
+Voici un exemple de code C correspondant:
+\begin{lstlisting}[basicstyle=\ttfamily\small, language=C]
+  int dcounter(int reset, int modulo)
+  {
+    static int a = 0;
+    static int init = 1;
+    if (init) { init = 0; return a; }
+    else {
+      if (reset || a == modulo - 1) a = 0;
+      else a = a + 1;
+      return a;
+    }
+  }
+\end{lstlisting}
+
+\item Formulez la propriété d'égalité entre les deux compteurs (binaire et
+décimal) et tenter de la prouver.
+\item Si la propriété n'est pas vérifiée, corriger le compteur binaire en
+s'aidant du contre-exemple généré par Kind2.
+\end{enumerate}
+\newpage
+\section*{Exercice 2 : spécification d'un ascenseur}
+  \begin{tikzpicture}[>=stealth]
+    \path (8, 0) node[draw, minimum width=4cm, minimum height=4cm](elevator)
+    {\textit{Control}};
+    \draw[->] (4, 1.5) to (6, 1.5); \node at (3, 1.5) {$Floor1$};
+    \draw[->] (4, 1.0) to (6, 1.0); \node at (3, 1.0) {$Floor2$};
+    \draw[->] (4, 0.5) to (6, 0.5); \node at (3, 0.5) {$DoorOpen$};
+    \draw[->] (4, 0) to (6, 0); \node at (3, 0) {$Call1$};
+    \draw[->] (4, -0.5) to (6, -0.5); \node at (3, -0.5) {$Call2$};
+    \draw[->] (4, -1) to (6, -1); \node at (3, -1) {$Stop$};
+    \draw[->] (10, 0.5) to (12, 0.5); \node at (13.2, 0.5) {$MotorUp$};
+    \draw[->] (10, 0) to (12, 0); \node at (13.2, 0) {$MotorDown$};
+  \end{tikzpicture}
+
+%Questions:
+\begin{enumerate}
+\item Donner une définition aux variables locales suivante :
+\begin{itemize}
+\item \texttt{Moving} est vrai ssi l'un des deux moteurs est actif
+\item \texttt{Halting} est vrai ssi l'ascenseur ne bouge pas à cet
+instant mais qu'il bougeait au précédant instant.
+\item \texttt{CanMove} est vrai ssi le bouton stop n'a pas été actionné
+et la porte est fermée.
+\item \texttt{ShouldMove} est vrai ssi l'ascenseur ne bougeait pas à
+l'instant précédant, qu'il peut bouger et qu'il y a eu un appel
+à l'étage $N$ (1 ou 2) et qu'il n'est pas à cet étage.
+\end{itemize}
+
+\item Définir les invariants suivants en s'aidant des définitions ci-dessus :
+\begin{itemize}
+\item $[R1]$ Si l'ascenseur bouge, alors la porte de l'ascenseur est
+fermée et le bouton stop n'est pas actionné.
+\item $[R2]$ Si l'ascenseur est à l'étage 1 (resp. 2) alors le moteur de
+descente (resp. de montée) n'est pas actif.
+\item $[R3]$ Si l'ascenseur s'arrête, alors le bouton stop a été actionné
+ou la porte est ouvert ou l'ascenseur est à l'étage 1 ou 2.
+\item $[R4]$ Si le moteur de descente (resp. de montée) est actif à l'instant
+précédant, alors le moteur de montée (resp. de descente) n'est pas actif
+à l'instant courant.
+\item $[R5]$ Le moteur de montée et de descente ne peuvent pas être simultanément actifs.
+\item $[R6]$ Si l'ascenseur doit bouger, alors il bouge.
+\end{itemize}
+
+\item Définir la propriété en logique temporelle suivante :
+\begin{itemize}
+\item $[R7]$ Si depuis que l'ascenseur est à l'étage 1 (resp. 2), il n'y a
+pas eut d'appel de l'étage 2 (resp. 1), alors l'ascenseur est à l'étage
+1 (resp. 2)
+\end{itemize}
+Pour cette propriété, vous aurez besoin de l'opérateur \texttt{Since(X, Y)}
+qui est vrai si depuis $X$, $Y$ est vrai et \texttt{Once(X)} qui est vrai si $X$
+a déjà été vrai.
+\end{enumerate}
+
+\end{document}
