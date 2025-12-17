@@ -1,0 +1,218 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[top = 2.5cm, bottom = 2.5cm, left = 2.5cm, right = 2.5cm]{geometry} 
+\usepackage{multirow} % Multirow is for tables with multiple rows within one cell.
+\usepackage{booktabs} % For even nicer tables.
+\usepackage{graphicx} 
+\usepackage{setspace}
+\usepackage{array}
+\setlength{\parindent}{0in}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{amsfonts}
+\usepackage{tikz}
+\usepackage{hyperref}
+
+
+\pagestyle{fancy} % With this command we can customize the header style.
+\fancyhf{} % This makes sure we do not have other information in our header or footer.
+\lhead{\footnotesize Test \& Validation 2025: TP 4}% \lhead puts text in the top left corner. \footnotesize sets our font to a smaller size.
+%\rhead works just like \lhead (you can also use \chead)
+\rhead{\footnotesize F. Siron \& C. Vigourt} %<---- Fill in your lastnames.
+% Similar commands work for the footer (\lfoot, \cfoot and \rfoot).
+% We want to put our page number in the center.
+\cfoot{\footnotesize \thepage} 
+
+\newcommand{\nat}{\mathbb{N}^*}
+
+\title{TP-4}
+\author{fabiensiron }
+\date{Novembre 2025}
+
+\begin{document}
+\thispagestyle{empty} % This command disables the header on the first page. 
+
+\begin{tabular}{>{\raggedleft\arraybackslash}p{15.5cm}} % This is a simple tabular environment to align your text nicely 
+{\large \bf Test \& Validation} \\
+{EPITA, GISTRE, Année 2025} \\
+\end{tabular}
+\\
+\begin{tabular}{p{15.5cm}}
+\hline % \hline produces horizontal lines.
+{\it Fabien Siron, Corentin Vigourt } \\
+{\it fabien.siron@epita.fr, corentin.vigourt@epita.fr }
+\\
+\end{tabular} % Our tabular environment ends here.
+
+\vspace*{0.3cm} % Now we want to add some vertical space in between the line and our title.
+
+\begin{center} % Everything within the center environment is centered.
+	{\Large \bf TP 4 - Analyse statique} % <---- Don't forget to put in the right number
+	\vspace{2mm}
+	
+	{ Novembre 2025 }
+        % YOUR NAMES GO HERE
+	%{\bf Name 1 (xx\%), Name 2 (xx\%) (\& Name 3 (xx\%))} % <---- Fill in your names here!
+		
+\end{center}  
+
+\vspace{0.4cm}
+
+{ \it Le rendu se fera sur Moodle, sous la forme d'une archive zip ou tar.gz.
+\begin{itemize}
+  \item Le rendu doit se baser sur l'archive fournie
+  \item Chaque fichier ou modification doit se trouver dans le répertoire concernant l'exercice correspondant
+\end{itemize}}
+
+\section*{Préambule}
+
+Commencez par installer l'outil \textit{Frama-C} (https://frama-c.com/html/get-frama-c.html).
+Il peut être installé sur Linux, Mac ou WSL. Attention cependant, ce TP nécessite
+une version $>=$ 30 de \textit{Frama-C}.  Dans tous les cas, il faudra
+d'abord installer l'utilitaire \textit{Opam} via votre gestionnaire de paquet favori. Pour
+Linux (Debian et dérivés), les commandes sont les suivantes :
+
+
+\begin{lstlisting}[basicstyle=\ttfamily\small, language=bash]
+# 1. Install opam (OCaml package manager)
+sudo apt install opam # or dnf, pacman, etc.
+
+# Or you can download an opam binary, put it in the PATH
+# and run it directly (no sudo required)
+
+# 2. Initialize opam (install an OCaml compiler)
+opam init --compiler 4.14.1 # may take a while
+eval $(opam env)
+
+# 3. Install Frama-C (including dependencies)
+opam install frama-c # opam will install system package dependencies;
+                     # may require sudo
+\end{lstlisting}
+
+\section*{Exercice 1 : analyse de valeur sur Skein}
+L'objectif de cet exercice est d'utiliser l'analyseur \textsc{Frama-C/EVA} afin de mettre en évidence
+un bug réaliste dans la bibliothèque de chiffrement \textbf{Skein}, candidate finaliste à la compétition
+SHA-3.
+
+Le code à analyser se trouve dans le repertoire suivant : \verb|exo2/NIST/CD/Reference_Implementation|.
+
+\vspace{1em}
+\textbf{Questions :}
+\begin{enumerate}
+\item
+Commencez par exécuter \texttt{frama-c -eva test.c}. Quel est le problème avec cette commande?
+\item 
+Trouver une solution pour résoudre le problème (indice : dépendances). Il devrait y avoir ensuite
+énormément d’alarmes levées par \texttt{EVA}. Pourquoi?
+\item
+\texttt{EVA} permet d'ajuster le compromis entre précision et temps de calcul via \texttt{-eva-precision}.
+Jouer avec les niveaux de précision pour isoler un réel bug. Comment le corriger ?
+\end{enumerate}
+
+
+\section*{Exercice 2 : le retour de l'exercice bonus du TP3}
+L'objectif de cet exercice est de prouver formellement la correction d'un algorithme d'exponentiation
+rapide, déjà étudié lors du précédent TP. Voici le code:
+
+\begin{lstlisting}[basicstyle=\ttfamily\small, language=C]
+int power(int x, int n)
+{
+  int s = 1;
+  int acc = x;
+  int p = n;
+
+  while (p >= 1) {
+    if (p % 2 != 0) {
+      p = p - 1;
+      s = s * acc;
+      acc = acc * acc;
+      p = p / 2;
+    } else {
+      acc = acc * acc;
+      p = p / 2;
+    }
+  }
+
+  return s;
+}
+\end{lstlisting}
+La preuve se fera avec \textsc{Frama-C/WP} via la commande \\
+\verb|frama-c -wp -wp-fct power -wp-prover alt-ergo,z3 power.c|, qui nécessite
+que les solveurs alt-ergo \textit{et} z3 soient installés.
+
+\textbf{Questions:}
+\begin{enumerate}
+    \item Ajouter des préconditions afin de garantir que les paramètres ne sont pas négatifs.
+    \item Prouver la terminaison de l'algorithme. Cela nécessite:
+      \begin{itemize}
+      \item une annotation de terminaison sur le contrat de la fonction,
+      \item l'utilisation d'un \verb|loop assigns| pour les variables assignés par la boucle,
+      \item et enfin l'utilisation d'un \verb|loop variant| pour indiquer une quantité qui décroit.
+      \end{itemize}
+    \item Prouver que l'algorithme calcule bien une exponentiation. Pour cela, vous devez introduire:
+    \begin{itemize}
+        \item deux invariants de boucle, via l'annotation \verb|loop invariant|
+        \item deux assertions dans la boucle (au début de chacune des deux branches), via l'annotation \verb|assert|
+        \item et enfin, une postcondition sur le contrat de la fonction.
+    \end{itemize}
+ \end{enumerate}
+
+\section*{Exercice 3 : plugin Frama-C}
+L'objectif de cet exercice est d'implémenter un plugin \textsc{Frama-C} capable de
+détecter et d'afficher du code mort dans un programme C.
+
+Le plugin doit permettre:
+\begin{itemize}
+  \item de construire le graphe de flot de contrôle
+  \item d'analyser chaque noeud du graphe par interprétation abstraite
+  \item de colorier les noeuds, en vert s'ils sont atteignables ou en rouge s'ils sont non atteignables.
+\end{itemize}
+
+Plusieurs fichiers sont fournis:
+\begin{itemize}
+  \item le code de création du graphe
+  \item un fichier de test
+\end{itemize}
+
+
+\textbf{Questions:}
+
+\begin{enumerate}
+    \item Compiler et exécuter le plugin via les commandes suivantes :
+
+      \begin{lstlisting}[basicstyle=\ttfamily\small, language=bash]
+        # build plugin
+        dune build --profile release
+        # frama-c command to execute your plugin
+        dune exec -- frama-c test.c -eva -then -cfg  -cfg-output test.dot
+        # display your graph
+        dotty test.dot # or xdot
+      \end{lstlisting}
+
+    \item Colorer les noeuds en fonction de leur atteignabilité en se basant sur
+      l'API d'EVA disponible ici \url{https://frama-c.com/api/frama-c-eva/Eva/Results/index.html}
+      et ici \url{https://frama-c.com/api/frama-c-eva/Eva/Analysis/index.html}
+\end{enumerate}
+
+La Figure ci-dessous montre à gauche le CFG sans
+coloration et à droite la version avec coloration.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.4\textwidth}
+        \includegraphics{cfg1.png}
+        
+    \end{subfigure}
+    \begin{subfigure}{0.4\textwidth}
+        \includegraphics{cfg2.png}
+    \end{subfigure}
+    %\caption{CFG de l'exercice 3 avant et après
+    %coloration des instructions accessibles}
+    %\label{fig:cfg}
+\end{figure}
+
+\end{document}
