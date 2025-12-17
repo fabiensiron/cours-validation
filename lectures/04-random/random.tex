@@ -17,7 +17,7 @@
 % \date{\today}
 \date{}
 \author{\textbf{Fabien Siron}}
-\institute{EPITA, CEA List, Laboratoire de Sécurité et Sûreté des Logiciels (LSL) \\
+\institute{EPITA, CEA List \\
            \texttt{fabien.siron@epita.fr}}
 \titlegraphic{\includegraphics[height=1.5cm]{list.png}\includegraphics[height=1.2cm]{Epita.png}}
 
@@ -33,7 +33,7 @@
 \begin{frame}{Limites du test traditionnel}
   Dans les deux derniers cours, on a vu:
   \begin{itemize}
-    \item des techniques de sélection de test fonctionnel (en boîte noire) pour tenter
+    \item des techniques de sélection de tests fonctionnels (en boîte noire) pour tenter
       de limiter leur combinatoire.
       \begin{itemize}
         \item Traite difficilement les cas particuliers.
@@ -41,7 +41,7 @@
         \item Repose beaucoup sur des heuristiques posant des hypothèses sur la conception
           du programme.
       \end{itemize}
-    \item des techniques de sélection de test structurel (en boîte blanche) pour tenter
+    \item des techniques de sélection de tests structurels (en boîte blanche) pour tenter
       de maximiser leur couverture.
       \begin{itemize}
         \item Nécessite l'accès aux sources, pouvant biaiser les tests.
@@ -53,7 +53,7 @@
 
   \pause
   \begin{itemize}
-  \item[$\triangleright$] Dans les deux cas, il n'y a en réalité aucunes garanties.
+  \item[$\triangleright$] Dans les deux cas, il n'y a en réalité aucune garantie.
   \end{itemize}
 \end{frame}
 
@@ -64,17 +64,17 @@
       \begin{itemize}
         \item[$\triangleright$] Propose des garanties fortes mais \ldots
         \item[$\triangleright$] Peut difficilement passer à l'échelle
-        \item[$\triangleright$] Pose souvent le dilemne entre précision et automatisation
+        \item[$\triangleright$] Pose souvent le dilemme entre précision et automatisation
         \item[$\triangleright$] Sera abordé dans les deux prochains cours
       \end{itemize}
     \item Test aléatoire et fuzzing
       \begin{itemize}
-        \item[$\triangleright$] Ne propose aucune garanties mais \ldots
-        \item[$\triangleright$] Permet de tester de manière automatisé un grand nombre de cas
+        \item[$\triangleright$] Ne propose aucune garantie mais \ldots
+        \item[$\triangleright$] Permet de tester de manière automatisée un grand nombre de cas
         \item[$\triangleright$] Augmente la confiance dans le programme
-        \item[$\triangleright$] Permet de trouver de trouver de manière empirique un
+        \item[$\triangleright$] Permet de trouver de manière empirique un
           grand nombre de bugs dans les cas où 1) les tests sont insuffisants et 2)
-          l'analyse statique ou les méthodes formelles trop couteuses (cas d'école, la compilation).
+          l'analyse statique ou les méthodes formelles trop couteuses (e.g., la compilation).
       \end{itemize}
   \end{itemize}
 \end{frame}
@@ -86,7 +86,7 @@
   \end{block}
   \begin{itemize}
     \item Le processus est \alert{ \bf itératif}, mais \alert{ \bf automatisé}
-    \item En particulier, les entrées sont \alert{ \bf générées }, typiquement aléatoirement
+    \item En particulier, les entrées sont \alert{ \bf générées  aléatoirement}
     \item Le but est bien de détecter un \alert{ \bf comportement inattendu} du programme, typiquement un crash
   \end{itemize}
 \end{frame}
@@ -113,17 +113,17 @@
 \end{frame}
 
 \begin{frame}{Le test aléatoire ou fuzzing}   \metroset{block=fill}
-  Il existe plusieurs caractèristiques de fuzzing :
+  Il existe plusieurs caractéristiques de fuzzing :
   \begin{enumerate}
-    \item \alert{\bf Le type de donnée}: les entrées peuvent être considérées comme \alert{ \bf structurées} ou non
+    \item \alert{\bf Le type de données}: les entrées peuvent être considérées comme \alert{ \bf structurées} ou non
       \begin{itemize}
         \item[$\triangleright$] {\it Exemple: un flux audio (non structuré), du code source (structuré)}
-      \end{itemize}
-    \item \alert{\bf La génération de donnée}: les entrées peuvent être \alert{ \bf générées} directement
+      \end{itemize} \pause
+    \item \alert{\bf La génération de données}: les entrées peuvent être \alert{ \bf générées} directement
       ou bien être issues d'une \alert{ \bf mutation } de données existantes
       \begin{itemize}
       \item[$\triangleright$] {\it Exemple: une image transformée (mutation), un nombre (génération brute)}
-      \end{itemize}
+      \end{itemize} \pause
     \item \alert{\bf La rétroaction }: le verdict peut dépendre uniquement du caractère observable du
       programme lorsque le processus est en \alert{ \bf boîte noire} ou bien peut être guidée par la
       couverture lorsque le processus est en \alert{\bf boîte blanche}.
@@ -136,11 +136,20 @@
 
 \begin{frame}{Le test aléatoire ou fuzzing}   \metroset{block=fill}
   Familles de fuzzing :
-  \begin{itemize}
-    \item Le fuzzing historique: non structuré, sans mutation et avec une rétroaction limitée
-    \item Le fuzzing orienté génération: structuré, mais sans mutation et avec une rétroaction limitée
-    \item Le fuzzing orienté mutation: non structuré, mais avec mutation et une rétroaction de la couverture
-  \end{itemize}
+  \begin{enumerate}
+    \item \textbf{Le fuzzing historique}
+      \begin{itemize}
+        \item[$\triangleright$] non structuré, sans mutation et avec une rétroaction limitée
+      \end{itemize}
+    \item \textbf{Le fuzzing orienté génération}
+      \begin{itemize}
+        \item[$\triangleright$] structuré, mais sans mutation et avec une rétroaction limitée
+      \end{itemize}
+    \item \textbf{Le fuzzing orienté mutation}
+      \begin{itemize}
+        \item[$\triangleright$] non structuré, mais avec mutation et une rétroaction de la couverture
+      \end{itemize}
+  \end{enumerate}
 \end{frame}
 
 \section{Fuzzing historique}
@@ -173,11 +182,11 @@ fuzz 100000 -o outfile | sort
           les caractères affichables ou non, les retours à la ligne \ldots
       \end{itemize}
     \item L'approche est purement \textbf{générative}, aucune donnée n'est mutée
-    \item Il n'y a aucune retroaction ou feedback, l'outil permet seulement de
+    \item Il n'y a aucune rétroaction ou feedback, l'outil permet seulement de
       détecter les \textbf{crashs}.
       \begin{itemize}
       \item[$\triangleright$] \textsc{fuzz} permettait aussi via un \textit{timeout}
-        de detecter les programmes qui bouclent anormalement
+        de détecter les programmes qui bouclent anormalement
       \end{itemize}
   \end{itemize}
 \end{frame}
@@ -203,6 +212,14 @@ fuzz 100000 -o outfile | sort
     $\#$ crashed/hung & 25 & 21 & 25 & 16 & 12 \\
     $\%$ & $29.4\%$ & $25.3\%$ & $33.3\%$ & $29.1\%$ & $24.5 \%$ \\ \hline
   \end{tabular}
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[xshift=-1.7cm,yshift=-3cm] at (current page.north east)
+         {{\faBomb} : crash};
+    \node[xshift=-1.5cm,yshift=-3.5cm] at (current page.north east)
+         {{\faHourglassHalf} : bouclage};
+
+  \end{tikzpicture}
+
   \vspace{0.5em}
 \end{frame}
 
@@ -217,16 +234,16 @@ fuzz 100000 -o outfile | sort
 
   \only<1>{
   \begin{block}{Exemple}
-    Générer des fichiers vidéos pour \textsc{ffmpeg} va certainement
+    Générer des fichiers vidéo pour \textsc{ffmpeg} va certainement
     produire essentiellement des fichiers corrompus, et donc, toujours
     la même erreur.
   \end{block}}
   \only<2>{
     Il existe deux solutions principales à ces problèmes:
     \begin{enumerate}
-      \item Générer des données satisfaisants une spécification
+      \item Générer des données satisfaisant une spécification
         structurelle (e.g., grammaire, protocole), c'est l'approche \alert{\bf par génération}
-      \item Partir d'un corpus de données existants et y faire des
+      \item Partir d'un corpus de données existant et y faire des
         modifications mineures, c'est l'approche \alert{\bf par mutation}
     \end{enumerate}
   }
@@ -234,10 +251,17 @@ fuzz 100000 -o outfile | sort
 
 \section{Fuzzing orienté génération}
 
-\begin{frame}{Le fuzzing orienté génération}   \metroset{block=fill}
-  Prenons la génération d'URL, la probabilité d'avoir une URL correcte
-  basée sur l'approche précédente est d'environ:
-  {\it TODO: calcul probas}
+\begin{frame}[fragile]{Le fuzzing orienté génération}   \metroset{block=fill}
+  Prenons la génération d'URL, la probabilité d'avoir une URL préfixée par
+  \verb|http://| de taille $10$ caractères et basée sur l'approche du Pr. Miller
+  est d'environ:
+  \vspace{2em}
+  \[
+    P = \left(\frac{1}{95}\right)^7 + \left(\frac{62}{95}\right)^3 \sim 1.10^{-14}
+  \]
+  \begin{itemize}
+    \item[$\triangleright$] Pratiquement impossible à générer
+  \end{itemize}
 \end{frame}
 
 \begin{frame}[fragile]{Le fuzzing orienté génération}   \metroset{block=fill}
@@ -265,20 +289,20 @@ fuzz 100000 -o outfile | sort
   \begin{columns}
     \column{0.5\textwidth}
     \begin{figure}
-      \includesvg[pretex=\tiny,scale=0.6]{img/rail_url}
+      \includegraphics[scale=0.2]{img/rail_url.png}
       \caption{Règle principale d'une url}
     \end{figure}
     \begin{figure}
-      \includesvg[pretex=\tiny,scale=0.6]{img/rail_scheme}
+      \includegraphics[scale=0.2]{img/rail_scheme.png}
       \caption{Règle du protocole (\textit{scheme})}
     \end{figure}
     \column{0.5\textwidth}
     \begin{figure}
-      \includesvg[pretex=\tiny,scale=0.6]{img/rail_authority}
+      \includegraphics[scale=0.2]{img/rail_authority.png}
       \caption{Règle du domaine (\textit{authority})}
     \end{figure}
     \begin{figure}
-      \includesvg[pretex=\tiny,scale=0.6]{img/rail_path}
+      \includegraphics[scale=0.2]{img/rail_path.png}
       \caption{Règle du chemin (\textit{path})}
     \end{figure}
   \end{columns}
@@ -325,27 +349,243 @@ fuzz 100000 -o outfile | sort
 \end{frame}
 
 \begin{frame}[fragile]{Le fuzzing orienté génération}   \metroset{block=fill}
-  Prenons un cas plus complexe: le fuzz de compilateurs.
+  Prenons la génération d'un système d'équation:
+  \begin{itemize}
+    \item \verb|aiB5 = 42 * (64 - 1 * 2 /1)| \hfill \textit{$\triangleright$ OK} \pause
+    \item \verb|_7hb = (2 * 42) | \hfill \textit{$\triangleright$ OK} \pause
+    \only<3>{\item \textit{What if we introduce variables ?}} \pause
+    \item \verb|anteh = _7hb * 4| \hfill \textit{$\triangleright$ OK} \pause
+    \item \verb|bkot7 = pdb42| \hfill \textit{$\triangleright$ Variable n'existe pas} \pause
+    \item \verb|bkot7 = (42 * bkot7)| \hfill \textit{$\triangleright$ Définition cyclique} \pause
+  \end{itemize}
+
+  \begin{itemize}
+    \item[$\triangleright$] Pour des langages réalistes, la génération présentée ne fonctionne
+      généralement pas.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Le fuzzing orienté génération}   \metroset{block=fill}
+  Deux solutions principales existent:
+  \begin{itemize}
+  \item \textit{``The hard way:''} les grammaires à attributs ou avec contraintes.
+    \begin{itemize}
+      \item[$\triangleright$] \textbf{Isla} est un outil permettant de générer une grammaire
+        avec des contraintes \footfullcite{steinhofel2022}.
+    \end{itemize}
+    \begin{minted}[frame=lines,
+        framesep=2mm,
+        baselinestretch=1.2,
+        bgcolor=gray!20,
+        fontsize=\footnotesize,
+        linenos]{bash}
+> isla solve assgn.bnf -n 10 -f 1 -s 2 --constraint "str.to.int(<digit>) mod 2 = 0"
+i := a ; x := 0 ; u := s
+p := l ; m := 8 ; b := y
+k := c ; t := d ; r := q
+j := z
+h := 0
+e := 4
+    \end{minted}
+
+  \item \textit{``The easy way:''} se concentrer sur un seul langage et faire un fuzzer
+    dédié.
+  \end{itemize}
+  \vspace{2em}
+\end{frame}
+
+\begin{frame}[fragile]{Le fuzzing orienté génération: csmith}   \metroset{block=fill}
+  Génération ad-hoc de code C \footfullcite{yang2011}. Difficultés:
+  \begin{itemize}
+    \item \textit{Integer Safety}
+    \item \textit{Type Safety}
+    \item \textit{Pointer Safety}
+    \item \textit{Effect Safety}
+    \item \textit{Array Safety}
+    \item \textit{Initialization Safety}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Le fuzzing orienté génération: csmith}   \metroset{block=fill}
+  \textsc{csmith} ne génère pas d'oracles (mis à part les crashs), mais permet le test
+  différentiel:
+  \begin{figure}
+    \centering
+  \begin{tikzpicture}
+    \node[mrect] (csmith) {\scriptsize Csmith};
+    \node[mrect] (comp1) [below left= of csmith] {\scriptsize Compilateur 1};
+    \node[mrect] (comp2) [below= of csmith] {\scriptsize Compilateur 2};
+    \node[mrect] (comp3) [below right= of csmith] {\scriptsize Compilateur 3};
+    \node[mrect] (exec1) [below= of comp1] {\scriptsize Exécution};
+    \node[mrect] (exec2) [below= of comp2] {\scriptsize Exécution};
+    \node[mrect] (exec3) [below= of comp3] {\scriptsize Exécution};
+    \node[mrect] (compare) [below= of exec2] {\scriptsize Comparaison des sorties};
+    \node[] (bug) [left= 10em of compare] {\scriptsize Bug};
+    \node[] (nobug) [right= 10em of compare] {\scriptsize Pas de bug};
+
+    \draw[->,thick] (csmith) -> (comp1);
+    \draw[->,thick] (csmith) -> (comp2);
+    \draw[->,thick] (csmith) -> (comp3);
+    \draw[->,thick] (comp1) -> (exec1);
+    \draw[->,thick] (comp2) -> (exec2);
+    \draw[->,thick] (comp3) -> (exec3);
+    \draw[->,thick] (exec1) -> (compare);
+    \draw[->,thick] (exec2) -> (compare);
+    \draw[->,thick] (exec3) -> (compare);
+    \draw[->,thick] (compare) to[midway,above] node {\scriptsize Majorité} (bug);
+    \draw[->,thick] (compare) to[midway,above] node {\scriptsize Minorité} (nobug);
+  \end{tikzpicture}
+  \end{figure}
+\end{frame}
+
+\begin{frame}[fragile]{Le fuzzing orienté génération: csmith}   \metroset{block=fill}
+  \begin{figure} \centering
+  \begin{tabular}{c||c|c}
+    & \textbf{GCC} (3.0-4.5) & \textbf{LLVM} (1.9-2.8) \\ \hline \hline
+  Front End & 0 & 10 \\
+  Middle End & 49 & 75 \\
+  Back End & 17 & 74 \\
+  \textit{Unclassified} & 13 & 43 \\ \hline
+  Total & 79 & 202 \\
+  \end{tabular}
+  \caption{\textbf{Résultats} \footfullcite{yang2011}}
+  \end{figure}
 \end{frame}
 
 \section{Fuzzing orienté mutation}
 
 \begin{frame}{Le fuzzing orienté mutation}   \metroset{block=fill}
-  {\it TODO}
-\end{frame}
-
-\section{Outillage et Pratique}
-
-\begin{frame}{Outils: fuzzers}   \metroset{block=fill}
-  {\it TODO}
-\end{frame}
-
-\begin{frame}{Outils: oracles implicites}   \metroset{block=fill}
+  Le fuzzing par génération a cependant des limites:
   \begin{itemize}
-    \item[$\triangleright$] \textsc{AddressSanitizer}
-    \item[$\triangleright$] \textsc{ThreadSanitize}
+    \item Comment faire pour générer une entrée dont la structure n'est pas connue (ou que partiellement) ?
+      \begin{itemize}
+        \item[$\triangleright$] {\it e.g., format propriétaire }
+      \end{itemize}
+    \item Comment faire pour générer une entrée dont la structure est très complexe ?
+      \begin{itemize}
+      \item[$\triangleright$] {\it e.g., format pdf }
+      \end{itemize}
+  \end{itemize}
+
+  \begin{itemize}
+    \item[$\triangleright$] Le fuzzing par mutation propose de partir d'un corpus de données existantes
+      et de les modifier petit à petit.
+  \end{itemize}
+  % TODO: présenter AFL
+\end{frame}
+
+\begin{frame}{Le fuzzing orienté mutation}   \metroset{block=fill}
+  \begin{block}{Définition}
+    Une \textbf{mutation} est un ensemble de modifications mineures sur des données
+    \textbf{valides existantes}, souvent guidées par des informations de couverture.
+  \end{block}
+  Exemples de mutation:
+  \begin{itemize}
+    \item Mutations binaires: \textit{bit-flip}
+    \item Mutations arithmétiques: incréments, changement de signe
+    \item Mutations structurelles: \textit{splice} (recombinaisons de données)
   \end{itemize}
 \end{frame}
+
+\begin{frame}[fragile]{Le fuzzing orienté mutation: illustration}   \metroset{block=fill}
+  \begin{columns}
+    \column{0.5\textwidth}
+    \begin{figure}
+    \includegraphics[scale=0.2]{img/rabbit_1.jpg}
+    \caption{Image originale}
+    \end{figure}
+    \vspace{-1em}
+    \begin{figure}
+    \includegraphics[scale=0.2]{img/rabbit_bitflip.jpg}
+    \caption{Mutation par bitflip}
+    \end{figure}
+    \column{0.5\textwidth}
+    \begin{figure}
+    \includegraphics[scale=0.2]{img/rabbit_arith.jpg}
+    \caption{Mutation par opération arithmétique}
+    \end{figure}
+    \vspace{-1em}
+    \begin{figure}
+    \includegraphics[scale=0.2]{img/rabbit_splice.jpg}
+    \caption{Mutation par splicing}
+    \end{figure}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Le fuzzing orienté mutation: illustration}   \metroset{block=fill}
+  Cependant, les mutations successives peuvent arriver rapidement à des problèmes:
+  \begin{enumerate}
+    \item \verb|http://www.google.fr|
+    \item \verb|http://www.gooogle.fr|
+    \item \verb|http://www.gooole.fr|
+    \item \verb|http://www.gooole.fo|
+    \item \verb|http://www.gooolecfo|
+    \item \verb|http://ww.gooolecfo|
+    \item \verb|http://wwgooolecfo|
+    \item \verb|http:/bwwgooolecfo|
+    \item \verb|http:abwwgooolecfo|
+    \item \verb|http_abwwgooolecfo|
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{Le fuzzing orienté mutation: rétroaction}   \metroset{block=fill}
+  Dans les exemples précédents, il est facile d'arriver sur des données corrompues
+  ou n'améliorant pas la couverture du programme.
+  \begin{itemize}
+    \item[$\triangleright$] Aujourd'hui, les fuzzers par mutation \textit{sélectionnent}
+      généralement les données qui améliorent la couverture du programme et \textit{oublient}
+      les autres.
+  \end{itemize}
+
+  Exemple d'orchestration pour la couverture:
+  \begin{minted}[frame=lines,
+      framesep=2mm,
+      baselinestretch=1.2,
+      bgcolor=gray!20,
+      fontsize=\footnotesize,
+      linenos]{bash}
+    cur_location = <COMPILE_TIME_RANDOM>;
+    shared_memory[cur_location ^ prev_location]++;
+    prev_location = cur_location >> 1;
+  \end{minted}
+\end{frame}
+
+\begin{frame}{Le fuzzing orienté mutation: AFL}   \metroset{block=fill}
+  American Fuzzy Lop:
+  \begin{figure}
+%  \hspace{-5em}
+  \begin{tikzpicture}
+    \node[mrect,minimum width=1cm, minimum height=1cm](init) {\scriptsize Corpus initial};
+    \node[mrect,minimum width=1cm, minimum height=1cm](gen) [right=1.5em of init]
+         {\scriptsize Sélection d'une entrée};
+    \node[mrect,minimum width=1cm, minimum height=1cm](mut) [right=1.5em of gen]
+         {\scriptsize Mutations};
+    \node[mrect,minimum width=1cm, minimum height=1cm](exec) [right=1.5em of mut]
+         {\scriptsize Exécution Instrumentée};
+    \node[mdec](violation) [right=1.5em of exec]
+         {{\scriptsize Violation ?}};
+    \node[mdec,align=center](cov) [above=0.8em of mut]
+         {{\tiny Couverture?}};
+
+    \node[](verdict) [right=1em of violation] {\scriptsize Verdict};
+
+    \draw[->,very thick] (init) -- (gen);
+    \draw[->,very thick] (gen) -- (mut);
+    \draw[->,very thick] (mut) -- (exec);
+    \draw[->,very thick] (exec) -- (violation);
+    \draw[->,very thick] (violation) |- (cov.east);
+    \draw[->,very thick] (cov) -| (init);
+    \draw[->,very thick] (violation) -- (verdict);
+  \end{tikzpicture}
+  \end{figure}
+\end{frame}
+
+%% \begin{frame}{Outils: oracles implicites}   \metroset{block=fill}
+%%   \begin{itemize}
+%%     \item[$\triangleright$] \textsc{AddressSanitizer}
+%%     \item[$\triangleright$] \textsc{ThreadSanitize}
+%%   \end{itemize}
+%% \end{frame}
 
 
 \begin{frame}[standout]
