@@ -25,6 +25,9 @@
 \renewcommand{\algorithmicthen}{\textbf{alors}}
 \renewcommand{\algorithmicelse}{\textbf{sinon}}
 \renewcommand{\algorithmicloop}{\textbf{boucle}}
+\renewcommand{\algorithmicdo}{\textbf{faire}}
+\renewcommand{\algorithmicfor}{\textbf{pour}}
+\renewcommand{\algorithmicforall}{\textbf{pour tout}}
 \renewcommand{\algorithmicreturn}{\textbf{retourne}}
 
 % colors
@@ -45,6 +48,7 @@
 \usetikzlibrary{shapes.symbols}
 \usetikzlibrary{shapes.geometric}
 \usetikzlibrary{overlay-beamer-styles}
+\usetikzlibrary{decorations.markings,automata,angles,quotes}
 
 \tikzstyle{mrect}=[rectangle,rounded corners,thick,draw=black,text centered,align=center,%
   text width=2cm, minimum height=2em]
@@ -84,3 +88,7 @@
 % maths
 
 \newcommand{\defeq}{\stackrel{\text{def}}{=}}
+
+% tables
+
+\usepackage{multirow}

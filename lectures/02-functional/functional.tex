@@ -16,7 +16,7 @@
 % \date{\today}
 \date{}
 \author{\textbf{Fabien Siron}}
-\institute{EPITA, CEA List, Laboratoire de Sécurité et Sûreté des Logiciels (LSL) \\
+\institute{EPITA, CEA List \\
            \texttt{fabien.siron@epita.fr}}
 \titlegraphic{\includegraphics[height=1.5cm]{list.png}\includegraphics[height=1.2cm]{Epita.png}}
 
@@ -43,8 +43,7 @@
   \end{block}
 
   \begin{itemize}
-  \item[$\triangleright$] Aujourd'hui, on se focalise sur les approches
-    fonctionnelles (sans regarder le contenu du logiciel donc).
+  \item[$\triangleright$] Aujourd'hui, on se focalise sur les approches fonctionnelles ou boîte noire.
   \end{itemize}
 \end{frame}
 
@@ -59,64 +58,73 @@
     \draw[->, very thick]
       ($(0,0cm)+(f1.east)$) -- ++(2, 0) node[anchor=west] {Sorties};
 
-    \node[mrect,fill=white, text=white,
+    \node[mrect,fill=white, text=white, draw=black!30,
       minimum width=3cm, minimum height=1.5cm](f2)
          [below=3cm of f1]{};
-    \draw[<-, very thick]
-      ($(0,0cm)+(f2.west)$) -- ++(-2, 0) node[anchor=east] {Entrées};
-    \draw[->, very thick]
-      ($(0,0cm)+(f2.east)$) -- ++(2, 0) node[anchor=west] {Sorties};
+    \draw[<-, very thick, color=black!30]
+      ($(0,0cm)+(f2.west)$) -- ++(-2, 0) node[color=black!30, anchor=east] {Entrées};
+    \draw[->, very thick, color=black!30]
+      ($(0,0cm)+(f2.east)$) -- ++(2, 0) node[color=black!30, anchor=west] {Sorties};
 
     \draw[dotted,thick]
       ($(-6cm,-2cm)+(f1)$) -- ++(14, 0);
     \node[cloud, draw, fill=gray!20, aspect=2](spec)
          [below left=0.5cm and 1cm of f1] {Spécification};
     \draw[->,dashed] (spec) -- (f1);
-    \draw[->,dashed] (spec) -- (f2);
+    \draw[->,dashed,black!30] (spec) -- (f2);
 
-    \node[rectangle,thick,fill=hanblue, minimum width=0.2cm](n1)
+    \node[rectangle,thick,fill=hanblue!30, minimum width=0.2cm](n1)
          [below left=3.65cm and -1.3cm of f1] {};
-    \node[diamond,thick,fill=hanblue, minimum width=0.2cm](n2)
+    \node[diamond,thick,fill=hanblue!30, minimum width=0.2cm](n2)
          [left=0.2cm of n1] {};
-    \node[diamond,thick,fill=hanblue, minimum width=0.2cm](n3)
+    \node[diamond,thick,fill=hanblue!30, minimum width=0.2cm](n3)
          [right=0.2cm of n1] {};
-    \node[rectangle,thick,fill=hanblue, minimum width=0.2cm](n4)
+    \node[rectangle,thick,fill=hanblue!30, minimum width=0.2cm](n4)
          [right=0.2cm of n3] {};
-    %\node[rectangle,thick,fill=hanblue, minimum width=0.2cm](n5)
-    %     [above=0.2cm of n3] {};
-    \node[rectangle,thick,fill=hanblue, minimum width=0.2cm](n6)
+    \node[rectangle,thick,fill=hanblue!30, minimum width=0.2cm](n6)
          [above=0.2cm of n2] {};
-    \node[rectangle,thick,fill=hanblue, minimum width=0.2cm](n7)
+    \node[rectangle,thick,fill=hanblue!30, minimum width=0.2cm](n7)
          [below=0.2cm of n2] {};
 
-    \draw[->] (n2) -- (n1);
-    \draw[->] (n1) -- (n3);
-    \draw[->] (n3) -- (n4);
-    \draw[->] (n3) |- (n6);
-    %\draw[->] (n5) -- (n6);
-    \draw[->] (n6) -- (n2);
-    \draw[->] (n2) -- (n7);
+    \draw[->,color=black!30] (n2) -- (n1);
+    \draw[->,color=black!30] (n1) -- (n3);
+    \draw[->,color=black!30] (n3) -- (n4);
+    \draw[->,color=black!30] (n3) |- (n6);
+    \draw[->,color=black!30] (n6) -- (n2);
+    \draw[->,color=black!30] (n2) -- (n7);
 
     \node[](l1) [above=0cm of f1] {\textit{Black-box}};
-    \node[](l2) [below=0cm of f2] {\textit{White-box}};
+    \node[](l2) [below=0cm of f2, color=black!30] {\textit{White-box}};
   \end{tikzpicture}
   \end{figure}
 \end{frame}
 
-\begin{frame}[fragile]{Objectifs du cours} \metroset{block=fill}
+\begin{frame}[fragile]{Rappels} \metroset{block=fill}
+  \textbf{Avantages}
   \begin{itemize}
-  \item Aborder des techniques de sélection d'un jeu de test, sans
-    connaissance de l'implémentation d'un logiciel
-  \item Comprendre la difficulté d'une approche complète
+  \item[$\triangleright$] Éviter les biais liés à l'implémentation.
+  \item[$\triangleright$] Tester sans que l'implémentation soit complète ou définitive (e.g., non-régression).
+  \item[$\triangleright$] Tester sans avoir accès au code.
+  \end{itemize}
+  \textbf{Désavantages}
+  \begin{itemize}
+  \item[$\triangleright$] La combinatoire du jeu de test peut être très importante.
+  \item[$\triangleright$] Ne permet pas de capturer les comportements non homogènes inconnus de la spécification.
+  \end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]{Objectifs du Cours} \metroset{block=fill}
+  Aborder les techniques de sélection d'un jeu de test, sans
+  connaissance de l'implémentation:
+  \begin{itemize}
   \item Stratégies de partitionnement
   \item Stratégies de réduction combinatoire
   \item Techniques orientées logique et états
   \end{itemize}
 \end{frame}
 
-\section{Approche naïve}
-
-\begin{frame}[fragile]{Approche naïve} \metroset{block=fill}
+\begin{frame}[fragile]{Approche Naïve: problématique} \metroset{block=fill}
   \begin{block}{Combinatoire d'un test}
     Soit un composant $F$ avec $n$ entrées, $i_1$, $i_2$ \ldots $i_n$,
     définis sur les domaines $D_1$, $D_2$, \ldots $D_n$.
@@ -147,29 +155,49 @@
   \only<3->{
   \begin{itemize}
   \item[$\triangleright$] Croissance exponentielle avec le nombre de paramètres.
-  \item[$\triangleright$] Nombre conceptuellement infini pour des domaines continues (réels).
+  \item[$\triangleright$] Nombre conceptuellement infini pour des domaines continus (réels).
   \end{itemize}
   }
 \end{frame}
 
-\begin{frame}[fragile]{Approche naïve: exemple} \metroset{block=fill}
+\begin{frame}[fragile]{Approche Naïve: exemple} \metroset{block=fill}
+  \begin{block}{Exemple}
+    Considérons un système qui évalue la complexité d'un mot de passe, retournant
+    \textit{strong} ou bien \textit{weak}. Prenons les hypothèses suivantes:
+    \begin{enumerate}
+      \item La chaîne de caractères est limitée à 20
+      \item Chaque caractère peut prendre n'importe quelle valeur ASCII affichable, soit 95 possibles.
+    \end{enumerate}
+  \end{block}
+  \vspace{1em}
+  Quelle est la combinatoire ?
+  \visible<2>{
+  \[
+  \sum_{k = 0}^{20} 95^k \; \sim \; 95^{20} \; \sim \; 10^{39}
+  \]
+  \begin{itemize}
+    \item[$\triangleright$] Plus grand que le nombre de grains de sable sur terre (grossièrement $10^{19}$),
+      \textbf{impossible}.
+  \end{itemize}
+  }
+
 \end{frame}
 
-\section{Stratégie de partionnement}
+\section{Stratégie de partitionnement}
 
-\begin{frame}[fragile]{Partionnement} \metroset{block=fill}
+\begin{frame}[fragile]{Partitionnement} \metroset{block=fill}
   Il arrive très souvent que pour deux ensembles d'entrée, on
   exécute quasiment les mêmes instructions dans notre programme.
   \begin{itemize}
   \item[$\triangleright$] Une solution très simple : factoriser les
-    cas de tests présentants des comportements homogènes.
-  \end{itemize}
-  \alert{ \bf Hypothèse}: tous les éléments d'une
+    cas de tests présentant des comportements homogènes.
+  \item[$\triangleright$] \alert{ \bf Hypothèse}: tous les éléments d'une
   partition doivent réagir de la même façon au test.
+  \end{itemize}
 
 \end{frame}
 
-\begin{frame}[fragile]{Partionnement} \metroset{block=fill}
+\begin{frame}[fragile]{Partitionnement} \metroset{block=fill}
   \uncover<1->{
   \begin{block}{Définition: partitions}
     Considérons un paramètre $p$ de domaine $D$. Un partitionnement
@@ -183,17 +211,17 @@
   \end{block} }
   \uncover<2-> {
   \begin{block}{Définition: homogénéité d'une partition}
-    Une partition $D_i$ est dites homogène si un membre $x \in D_i$
-    peut être substitué à un autre sans modification du jugement du test.
+    Une partition $D_i$ est dite homogène si un membre $x \in D_i$
+    peut être substitué à un autre sans modification du verdict du test.
   \end{block} }
 %  \alert{ \bf Hypothèse}: Tous les éléments de $D_i$ doivent
 %  réagir de la même façon au test.
 
 \end{frame}
 
-\begin{frame}[fragile]{Partionnement} \metroset{block=fill}
+\begin{frame}[fragile]{Partitionnement} \metroset{block=fill}
   Considérons que le domaine $D$ d'une entrée $i$ peut être
-  décomposée en \alert{ \bf partitions} présentants des comportements
+  décomposé en \alert{ \bf partitions} présentant des comportements
   homogènes. La procédure est la suivante :
 
   \begin{enumerate}
@@ -287,10 +315,66 @@
 
 \end{frame}
 
-\begin{frame}[fragile]{Partionnement : exemple} \metroset{block=fill}
+\begin{frame}[fragile]{Partitionnement : exemple} \metroset{block=fill}
+  \begin{block}{Exemple}
+    Considérons une fonction qui prend en entrée une date et retourne celle
+    du jour suivant. Une date est défini par les entrées suivantes :
+    \begin{itemize}
+      \item Le jour: de $1$ à $31$ (mais peut varier en fonction des mois).
+      \item Le mois: de \textit{janvier} à \textit{février}.
+      \item L'année: de $1582$ \footnote{Naissance du calendrier grégorien} à $3000$.
+    \end{itemize}
+  \end{block}
+  Nombre de tests uniques : $(3000 - 1582) \times 12 \times 31 \sim 5 \times 10^5$
 \end{frame}
 
-\begin{frame}[fragile]{Partionnement : avantages et limitations} \metroset{block=fill}
+\begin{frame}[fragile]{Partitionnement : exemple} \metroset{block=fill}
+  \centering
+  \begin{tabular}{||p{2cm}|p{5cm}|p{5cm}||}
+    \hline
+    Entrée & Partitions Valides & Partitions Invalides \\ \hline \hline
+    \multirow{2}{4em}{Jour} & \multirow{2}{10em}{Jour $\in [1, 31]$} & Jour $< 1$ \\ \cline{3-3}
+     &  & Jour $> 31$ \\ \hline \hline
+    Mois & Mois $\in \{janvier,\,\ldots\}$ & Mois $\neq \{janvier,\,\ldots\}$ \\ \hline \hline
+    \multirow{2}{4em}{Année} & \multirow{2}{10em}{Année $\in [1582, 3000]$} & Année $< 1582$ \\ \cline{3-3}
+    &  & Année $> 3000$ \\ \hline
+  \end{tabular}
+\end{frame}
+
+\begin{frame}[fragile]{Partitionnement : exemple} \metroset{block=fill}
+  \centering
+  \begin{tabular}{||p{2cm}|p{6cm}|p{4cm}||}
+    \hline
+    Entrée & Partitions Valides & Partitions Invalides \\ \hline \hline
+    \multirow{2}{4em}{Jour} & \multirow{2}{10em}{Jour $\in [1, 31]$} & Jour $< 1$ \\ \cline{3-3}
+     &  & Jour $> 31$ \\ \hline \hline
+    \multirow{3}{10em}{Mois} & Mois (31 jours) $\in \{janvier,\,mars,\,\ldots\}$ &
+      \multirow{3}{12em}{Mois $\neq \{janvier,\,mars,\,\ldots\}$} \\ \cline{2-2}
+      & Mois (30 jours) $\in \{avril,\,juin,\,\ldots\}$ & \\ \cline{2-2}
+      & Mois (28 ou 29 jours) $\in \{fevrier\}$ & \\ \hline \hline
+    \multirow{3}{4em}{Année} & Année bissextile $\in [1582, 3000]$ & Année $< 1582$ \\ \cline{2-3}
+      & Année non bissextile $\in [1582, 3000]$ & \multirow{2}{6em}{Année $> 3000$} \\ \cline{2-2}
+      & Année = 2000  & \\ \hline
+  \end{tabular}
+\end{frame}
+
+\begin{frame}[fragile]{Partitionnement : exemple} \metroset{block=fill}
+%  \centering
+  \begin{tabular}{||p{2.7cm}|p{2.8cm}|p{7.5cm}||} \hline
+  Jeu de valeurs & Résultats Attendus & Classe d’Équivalences \\ \hline \hline
+  14 juillet 2008 & 15 juillet 2008  & Jour $\in [1, 31]$; Mois (31 jours); Année bissextile \\ \hline
+  29 décembre 1997 & 30 décembre 1997 & Jour $\in [1, 31]$; Mois (31 jours); Année non bissextile \\ \hline
+  2 octobre 2000 & 3 octobre 2000 & Jour $\in [1, 31]$; Mois (31 jours); Année 2000 \\ \hline
+  22 Juin 1728 & 23 Juin 1728 & Jour $\in [1, 30]$; Mois (30 jours); Année bissextile \\ \hline
+  1 Novembre 1937 & 2 Novembre 1937 & Jour $\in [1, 30]$; Mois (30 jours); Année non bissextile \\ \hline
+  30 avril 2000 & 1er mai 2000 & Jour $\in [1, 30]$; Mois (30 jours); Année 2000 \\ \hline
+  4 Février 2020 & 5 Février 2020 & Jour $\in [1, 29]$; Février; Année bissextile \\ \hline
+  25 Février 1605 & 26 Février 1605 & Jour $\in [1, 28]$; Février; Année non bissextile \\ \hline
+  28 Février 2000 & 29 Février 2000 & Jour $\in [1, 29]$; Février; Année 2000 \\ \hline
+  \end{tabular}
+\end{frame}
+
+\begin{frame}[fragile]{Partitionnement : avantages et limitations} \metroset{block=fill}
   \textbf{Avantages}:
   \begin{itemize}
   \item Fonctionne assez bien sur des plages de valeurs (e.g., numériques)
@@ -300,8 +384,7 @@
   \textbf{Désavantages}:
   \begin{itemize}
   \item Ne fonctionne généralement pas dans le cas de types énumérés
-    (e.g., modes de fonctionnement)
-  \item Ne permet pas toujours (en se basant sur la spécification)
+  \item Ne permet pas toujours
     d'identifier des partitions liées à un traitement spécifique interne.
     \begin{itemize}
       \item[$\triangleright$] Une heuristique très souvent utilisée est de
@@ -316,7 +399,7 @@
   (e.g., pour la détection d'overflow).
   \vspace{2em}
   \begin{itemize}
-  \item[$\triangleright$] Dans ce cas, le partionnement par plage est insuffisant,
+  \item[$\triangleright$] Dans ce cas, le partitionnement par plage est insuffisant,
     car il est peu probable de sélectionner ces cas.
   \item[$\triangleright$] En pratique, on rajoute donc souvent des
     partitions ne contenant qu'une valeur pour les cas limites, c'est
@@ -327,7 +410,7 @@
 \begin{frame}[fragile]{Analyse aux limites: définitions} \metroset{block=fill}
   \begin{block}{Définition: limites}
     Considérons un paramètre $p$ de domaine $D$. Si $D$ est ordonné,
-    alors on rajoute alors deux partitions $D_{min}$ et $D_{max}$ tel que :
+    alors on rajoute alors deux partitions $D_{min}$ et $D_{max}$ telles que :
     \[D_{min} = { min(D) }\]
     \[D_{max} = { max(D) }\]
   \end{block}
@@ -336,14 +419,14 @@
   \item[$\triangleright$] Dans le cas de domaines non ordonnés,
     cette approche n'est pas possible.
   \item[$\triangleright$] Dans le cas de domaines ordonnés contenant
-    plusieurs partitions, alors l'analyse aux limites doit être faites
+    plusieurs partitions, alors l'analyse aux limites doit être faite
     sur chaque partition.
   \end{itemize}
 \end{frame}
 
-\begin{frame}[fragile]{Analyse aux limites: intégration au partionnement} \metroset{block=fill}
+\begin{frame}[fragile]{Analyse aux limites: intégration au partitionnement} \metroset{block=fill}
   Considérons que le domaine $D$ d'une entrée $i$ peut être
-  décomposée en \alert{ \bf partitions} présentants des comportements
+  décomposé en \alert{ \bf partitions} présentant des comportements
   homogènes, \textbf{sauf pour les cas limites}. La procédure est la suivante :
 
   \begin{enumerate}
@@ -452,24 +535,38 @@
 
 \end{frame}
 
-\begin{frame}[fragile]{Analyse aux limites: exemple}
+\begin{frame}[fragile]{Analyse aux limites : exemple} \metroset{block=fill}
+  \centering
+  \begin{tabular}{||p{1cm}|p{6cm}|p{4cm}|p{1.5cm}||}
+    \hline
+    Entrée & Partitions Valides & Partitions Invalides & Limites \\ \hline \hline
+    \multirow{2}{4em}{Jour} & \multirow{2}{10em}{Jour $\in [1, 31]$} & Jour $< 1$ & $1,\,31$ \\ \cline{3-3}
+    &  & Jour $> 31$ & \\ \hline \hline
+    \multirow{3}{10em}{Mois} & Mois (31 jours) $\in \{janvier,\,mars,\,\ldots\}$ &
+    \multirow{3}{12em}{Mois $\neq \{janvier,\,mars,\,\ldots\}$} & \\ \cline{2-2}
+    & Mois (30 jours) $\in \{avril,\,juin,\,\ldots\}$ & & \\ \cline{2-2}
+    & Mois (28 ou 29 jours) $\in \{fevrier\}$ & & \\ \hline \hline
+    \multirow{3}{4em}{Année} & Année bissextile $\in [1582, 3000]$ & Année $< 1582$ & $1584,\,2996$ \\ \cline{2-4}
+    & Année non bissextile $\in [1582, 3000]$ & \multirow{2}{6em}{Année $> 3000$} & $1582,\,3000$ \\ \cline{2-2} \cline{4-4}
+    & Année = 2000  & & \\ \hline
+  \end{tabular}
 \end{frame}
 
 \section{Réduction de combinatoire}
 
 \begin{frame}[fragile]{Réduction de combinatoire}
-  Comme dit précédement, les approches par partionnement ne fonctionnent
+  Comme dit précédemment, les approches par partitionnement ne fonctionnent
   pas toujours, ou ne sont pas toujours suffisantes :
   \begin{enumerate}
     \item[$\triangleright$] L'hypothèse d'homogénéité n'est pas toujours vérifiable, ou
-      intrinséquement fausse (types énumérés).
-    \item[$\triangleright$] Le partionnement peut être possible, mais décompose un domaine
+      intrinsèquement fausse (e.g., types énumérés).
+    \item[$\triangleright$] Le partitionnement peut être possible, mais décompose un domaine
       en un grand nombre de partitions.
   \end{enumerate}
 
-  Une alternative est de se baser sur l'intéraction des variables:
+  Une alternative est de se baser sur l'interaction des variables:
   \begin{itemize}
-    \item \textbf{Stratégie \textit{all-single}} : aucune intéraction entre paramètres (indépendance).
+    \item \textbf{Stratégie \textit{all-single}} : aucune interaction entre paramètres (indépendance).
     \item \textbf{Stratégie \textit{all-pairs} } (ou \textit{pairwise testing}) : intéraction entre au plus $2$ paramètres.
     \item \textbf{Stratégie \textit{all-n}} (ou \textit{n-wise testing}) : intéraction entre au plus $n$ paramètres.
   \end{itemize}
@@ -477,40 +574,65 @@
 
 \begin{frame}[fragile]{Réduction de combinatoire: \textit{all-single}}
   Dans le cas simple où une variable est indépendante des autres, il suffit d'avoir un
-  ensemble de tests dans lequel chacune de ses valeurs (ou partitions) est traité.
-  \begin{itemize}
-  \item[$\triangleright$] Dans ce cas, la combinatoire est de l'ordre de $max(|D_1|,\, |D_2|,\, \ldots,\,|D_n| )$.
-  \end{itemize}
+  ensemble de tests dans lequel chacune de ses valeurs (ou partitions) est traitée.
 
   Pour construire nos tests, on tri les domaines par taille et on énumère les valeurs. En
   supposant $|D_{i_1}| \ge |D_{i_2}| \ge \ldots |D_{i_n}|$, on a: \\
+  \vspace{-1em}
   \begin{figure}
-    \centering
-  \begin{tabular}{c|c|c|c}
-    Paramètre $i_1$ & Paramètre $i_2$ & \ldots & Paramètre $i_n$ \\
-    \hline
-    $v_{i_1}^1$ & $v_{i_2}^1$ & \ldots & $v_{i_n}^1$ \\
-    $v_{i_1}^2$ & $v_{i_2}^2$ & \ldots & $v_{i_n}^1$ \\
-    \ldots  & \ldots & \ldots & \ldots \\
-    $v_{i_1}^l$ & $v_{i_2}^l$ & \ldots & $v_{i_n}^1$ \\
-    $v_{i_1}^{l + 1}$ & $v_{i_2}^1$ & \ldots & $v_{i_n}^1$ \\
-    \ldots  & \ldots & \ldots & \ldots \\
-    $v_{i_1}^k$ & \ldots & \ldots & \ldots \\
+    \centering \hspace{-2em}
+  \begin{tabular}{||c|c|c|c|c||} \hline
+    Paramètre $i_1$, $|D_{i_1}| = k$ & Paramètre $i_2$, $|D_{i_2}| = l$ & \ldots & Paramètre $i_n$, $|D_{i_n}| = 1$  & Test \\ \hline \hline
+
+    \only<1>{\ldots}\only<2->{$v_{i_1}^1$} & \only<1-4>{\ldots}\only<5->{$v_{i_2}^1$} &
+      \ldots & \only<1-9>{\ldots}\only<10->{$v_{i_n}^1$} & Test 1\\ \hline
+    \only<1,2>{\ldots}\only<3->{$v_{i_1}^2$} & \only<1-5>{\ldots}\only<6->{$v_{i_2}^2$} &
+      \ldots & \only<1-10>{\ldots}\only<11->{$v_{i_n}^1$} & Test 2\\ \hline
+    \ldots  & \ldots & \ldots & \ldots & \ldots \\ \hline
+    \ldots & \only<1-6>{\ldots}\only<7->{$v_{i_2}^l$} & \ldots & \only<1-11>{\ldots}\only<12->{$v_{i_n}^1$} & Test $l$\\ \hline
+    \ldots & \only<1-7>{\ldots}\only<8->{$v_{i_2}^1$} & \ldots & \only<1-12>{\ldots}\only<13->{$v_{i_n}^1$} & Test $l + 1$\\ \hline
+    \ldots & \only<1-8>{\ldots}\only<9->{$v_{i_2}^2$} & \ldots & \only<1-13>{\ldots}\only<14->{$v_{i_n}^1$} & Test $l + 2$ \\ \hline
+    \ldots  & \ldots & \ldots & \ldots & \ldots\\ \hline
+    \only<1,2,3>{\ldots}\only<4->{$v_{i_1}^k$} & \ldots & \ldots & \ldots & Test $k$ \\ \hline
   \end{tabular}
   \end{figure}
 \end{frame}
 
+\begin{frame}[fragile]{Réduction de combinatoire: illustration}  \metroset{block=fill}
+  \begin{block}{Exemple}
+    Considérons un système de validation de serveur web qui prend en entrée:
+    \begin{itemize}
+      \item le système d'exploitation: Windows 8, Windows 10, Linux, Android ou Mac OS X
+      \item Navigateur: Firefox, Explorer, Chrome
+      \item Type de donnée: jpeg, csv, mp3, pdf
+      \item Connection: sécurisée ou non
+    \end{itemize}
+  \end{block}
+
+  \begin{figure}
+  \only<2->{
+    \centering
+  \begin{tabular}{||c|c|c|c||} \hline
+    OS & Type de donnée & Navigateur & Connection \\ \hline \hline
+    \only<2->{Windows 8} & \only<3->{jpeg} & \only<4->{Firefox} & \only<5->{Sécurisée} \\ \hline
+    \only<2->{Windows 10} & \only<3->{csv} & \only<4->{Explorer} & \only<5->{Non sécurisée} \\ \hline
+    \only<2->{Linux} & \only<3->{mp3} & \only<4->{Chrome} & \only<5->{Sécurisée} \\ \hline
+    \only<2->{Android} & \only<3->{pdf} & \only<4->{Firefox} & \only<5->{Non sécurisée} \\ \hline
+    \only<2->{Mac OS X} & \only<3->{jpeg} & \only<4->{Explorer} & \only<5->{Sécurisée} \\ \hline
+  \end{tabular}}
+  \end{figure}
+\end{frame}
+
 \begin{frame}[fragile]{Réduction de combinatoire: \textit{all-pairs}}  \metroset{block=fill}
-  Cas plus compliqué où on considère que les variables sont dépendantes deux à deux
+  Le cas \textit{all-pairs} est plus compliqué. On considère que les variables sont dépendantes deux à deux
   (e.g., opérateurs binaires d'un langage de programmation). Il faut avoir un
-  ensemble de tests dans lequel chacune des paires de valeurs (ou partitions) est traité.
+  ensemble de tests dans lequel chacune des paires de valeurs (ou partitions) est traitée.
 
   \vspace{2em}
-  Ce problème est une instance d'un tableau de couverture ou \textit{covering
-  array} (CA).
+  Ce problème est une instance d'un tableau de couverture ou \textit{covering array} (CA) \footfullcite{forbes2008}.
   \begin{block}{Définition: Covering Array}
     Un \textit{$t$-Covering Array} (CA) est un tuple $CA(N;\,t,\,k,\,v)$ définissant une matrice
-    $N \times k$ tel que pour toute sélection de $t$ colonnes dans $k$, tous
+    $N \times k$ telle que pour toute sélection de $t$ colonnes dans $k$, tous
     les $v^t$ tuples sont définis au moins une fois.
     (On peut généraliser à des valeurs hétérogènes entre colonnes.)
   \end{block}
@@ -520,33 +642,322 @@
   L'algorithme clé pour résoudre le problème des $t$-\textit{Covering Arrays} est l'algorithme
   \textit{In-Parameter-Order} (ou IPO).
 
-  \vspace{2em}
+  \vspace{1em}
 
   \begin{algorithmic}[1]
     \Procedure{IPO}{$CA(N;\,t,\,k,\,v)$}
       \State $\mathcal{M} \gets $ \textit{cross-product} des $t$ premières colonnes
       \For{$i \gets t,\,\ldots,\,k$}
-        \State \textit{/* 1. Extension Horizontale */}
-        \ForAll{$row$}
+        \State \textit{/* 1. Extension horizontale */}
+        \ForAll{$ligne$}
           \State $v \gets$ choisir une valeur pour maximiser la couverture
-          \State $\mathcal{M}[row][i] \gets v$
-          %\If{tous les tuples sont couverts} 
-          %\EndIf
+          \State $\mathcal{M}[ligne][i] \gets v$
         \EndFor
-        \State \textit{/* 2. Extension Verticale */}
+        \State \textit{/* 2. Extension verticale */}
         \ForAll{tuple non couvert}
           \State Ajouter une ligne couvrant le tuple manquant
         \EndFor
-      %\State $\pi \gets []$            \Comment{Chemin partiel symbolique}
-      %\State $\mathcal{T} \gets \emptyset$  \Comment{Cas de test générés}
       \EndFor
     \EndProcedure
   \end{algorithmic}
 
+  \vspace{1em}
+\end{frame}
+
+\begin{frame}[fragile]{Réduction de combinatoire: illustration}  \metroset{block=fill}
+  \begin{figure}
+  \only<1->{
+    \centering
+  \begin{tabular}{||c|c|c|c||} \hline
+    OS & Type de donnée & Navigateur & Connection \\ \hline \hline
+    \only<1->{Windows 8} & \only<2->{jpeg} & \only<3->{Firefox} & \only<4->{Sécurisée} \\ \hline
+    \only<1->{Windows 8} & \only<2->{csv} & \only<3->{Explorer} & \only<4->{Non sécurisée} \\ \hline
+    \only<1->{Windows 8} & \only<2->{mp3} & \only<3->{Chrome} & \only<4->{Sécurisée} \\ \hline
+    \only<1->{Windows 8} & \only<2->{pdf} & \only<3->{Firefox} & \only<4->{Non sécurisée} \\ \hline
+    \only<1->{Windows 10} & \only<2->{jpeg} & \only<3->{Explorer} & \only<4->{Sécurisée} \\ \hline
+    \only<1->{Windows 10} & \only<2->{csv} & \only<3->{Chrome} & \only<4->{Non sécurisée} \\ \hline
+    \only<1->{Windows 10} & \only<2->{mp3} & \only<3->{Firefox} & \only<4->{Sécurisée} \\ \hline
+    \only<1->{Windows 10} & \only<2->{pdf} & \only<3->{Explorer} & \only<4->{Non sécurisée} \\ \hline
+    \only<1->{Linux} & \only<2->{jpeg} & \only<3->{Chrome} & \only<4->{\bf Non sécurisée} \\ \hline
+    \only<1->{Linux} & \only<2->{csv} & \only<3->{Firefox} & \only<4->{Sécurisée} \\ \hline
+    \only<1->{Linux} & \only<2->{mp3} & \only<3->{Explorer} & \only<4->{Non sécurisée} \\ \hline
+    \only<1->{Linux} & \only<2->{pdf} & \only<3->{Chrome} & \only<4->{Sécurisée} \\ \hline
+    \only<1->{\ldots} & \only<2->{\ldots} & \only<3->{\ldots} & \only<4->{\ldots} \\ \hline
+  \end{tabular}}
+  \end{figure}
 \end{frame}
 
 \section{Techniques orientées logiques et états}
-\section{Bilan}
+
+\begin{frame}[fragile]{Techniques orientées logiques et états}
+  Les précédentes techniques sont assez générales, et ne considèrent
+  les entrées et sorties qu'en isolation, sans connaissance supplémentaire.
+
+%  \vspace{em}
+  Certains systèmes exhibent pourtant des relations logiques entre leurs
+  entrées et sorties ou bien vis-à-vis d'un état interne. On considère pour la fin de ce cours:
+  \begin{itemize}
+    \item \alert{\bf Les tables de décisions} permettant de modéliser des relations
+      logiques entre entrées et sorties.
+    \item \alert{\bf Les machines à états} permettant de modéliser le comportement
+      du système vis-à-vis d'un état interne.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Tables de décisions}
+  Le comportement d'un programme peut être décrit par:
+  \begin{itemize}
+    \item Des actions sur les sorties;
+    \item Des conditions sur les entrées.
+  \end{itemize}
+
+  La table de décision est un moyen permettant de lier logiquement les deux:
+  \vspace{1em}
+  \begin{columns}
+    \column{0.35\textwidth}
+    {\footnotesize
+    \begin{itemize}
+      \item[$\triangleright$] $C_i$: conditions sur les entrées
+      \item[$\triangleright$] $A_i$: actions sur les sorties
+      \item[$\triangleright$] $V_i/V_i'$: valeurs des entrées
+    \end{itemize}}
+    \column{0.65\textwidth}
+    \centering
+  \begin{tabular}{p{1.5cm}||p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}}
+    \hline
+    $C_1$ & $V_1$ & $V_1'$ & & &  \\ \hline
+    $C_2$ & $V_2$ & $V_2'$ & & &  \\ \hline \hline
+    &&&&& \\ \hline
+    $A_2$ & $X$ & $X$ & & &  \\ \hline
+    $A_3$ & & $X$ &&& \\ \hline
+  \end{tabular}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Tables de décisions}
+  Procédure de construction :
+  \begin{enumerate}
+  \item identifier les variables et conditions de décisions ;
+  \item identifier les actions résultantes ;
+  \item identifier le lien entre les deux ;
+  \item retirer les cas impossibles.
+  \end{enumerate}
+
+  La table de décision est un moyen permettant de lier logiquement les deux:
+  \vspace{1em}
+  \begin{columns}
+    \column{0.35\textwidth}
+           {\footnotesize
+             \begin{itemize}
+             \item[$\triangleright$] $C_i$: conditions sur les entrées
+             \item[$\triangleright$] $A_i$: actions sur les sorties
+             \item[$\triangleright$] $V_i/V_i'$: valeurs des entrées
+           \end{itemize}}
+           \column{0.65\textwidth}
+           \centering
+           \begin{tabular}{p{1.5cm}||p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}}
+             \hline
+             $C_1$ & $V_1$ & $V_1'$ & & &  \\ \hline
+             $C_2$ & $V_2$ & $V_2'$ & & &  \\ \hline \hline
+             &&&&& \\ \hline
+             $A_2$ & $X$ & $X$ & & &  \\ \hline
+             $A_3$ & & $X$ &&& \\ \hline
+           \end{tabular}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Tables de décisions: illustration}
+  Considérons trois variables ou conditions $C_1$, $C_2$ et $C_3$:
+  \begin{itemize}
+    \item $C_1$ peut prendre $0$, $1$ ou $2$
+    \item $C_2$ peut prendre $F$ ou $T$
+    \item $C_3$ peut prendre $F$ ou $T$
+  \end{itemize}
+  Considérons quatre actions $A_1$, $A_2$, $A_3$ et $A_4$. \pause
+
+  \vspace{1em}
+  Table de décision:
+
+  \vspace{0.5em}
+  \centering
+  \begin{tabular}{p{1.5cm}||p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}|
+      p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}}
+    \hline
+    $C_1$ & $0$ & $1$ & $2$ & $0$ & $1$ & $2$ & $0$ & $1$ & $2$ & $0$ & $1$ & $2$ \\ \hline
+    $C_2$ & $F$ & $F$ & $F$ & $T$ & $T$ & $T$ & $F$ & $F$ & $F$ & $T$ & $T$ & $T$ \\ \hline
+    $C_3$ & $F$ & $F$ & $F$ & $F$ & $F$ & $F$ & $T$ & $T$ & $T$ & $T$ & $T$ & $T$ \\ \hline \hline
+    $A_1$ & $X$ & $X$ &     &     &     &     & $X$ & $X$ & $X$ &     &     &     \\ \hline
+    $A_2$ &     &     & $X$ &     &     &     &     &     &     &     & $X$ &     \\ \hline
+    $A_3$ &     &     &     &     & $X$ & $X$ &     &     &     &     &     & $X$ \\ \hline
+    $A_4$ &     &     &     & $X$ &     &     &     &     &     & $X$ &     &     \\ \hline
+  \end{tabular}
+\end{frame}
+
+\begin{frame}[fragile]{Tables de décisions: illustration}
+  Lorsqu'une condition n'influence pas une décision, il est possible d'effectuer des simplifications.
+  \begin{itemize}
+    \item[$\triangleright$] En pratique, on peut utiliser des arbres de décision binaires (ou BDD)
+      pour simplifier.
+  \end{itemize}
+  \vspace{0.5em}
+  Table de décision:
+
+  \vspace{0.5em}
+  \centering
+  \begin{tabular}{p{1.5cm}||p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}|
+      p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}}
+    \hline
+    $C_1$ & $0$ & $1$ & $2$ & $0$ & $1$ & $2$ & $0$ & $1$ & $2$ & $0$ & $1$ & $2$ \\ \hline
+    $C_2$ & $F$ & $F$ & $F$ & $T$ & $T$ & $T$ & $F$ & $F$ & $F$ & $T$ & $T$ & $T$ \\ \hline
+    $C_3$ & $F$ & $F$ & $F$ & $F$ & $F$ & $F$ & $T$ & $T$ & $T$ & $T$ & $T$ & $T$ \\ \hline \hline
+    $A_1$ & $X$ & $X$ &     &     &     &     &
+    $\color{red!80}X$  &  $\color{red!80}X$  &  $\color{red!80}X$  &     &     &     \\ \hline
+    $A_2$ &     &     & $X$ &     &     &     &     &     &     &     & $X$ &     \\ \hline
+    $A_3$ &     &     &     &     & $X$ & $X$ &     &     &     &     &     & $X$ \\ \hline
+    $A_4$ &     &     &     & $X$ &     &     &     &     &     & $X$ &     &     \\ \hline
+  \end{tabular}
+\end{frame}
+
+
+\begin{frame}[fragile]{Tables de décisions: illustration}
+  Lorsque une condition n'influence pas une décision, il est possible d'effectuer des simplifications.
+  \begin{itemize}
+  \item[$\triangleright$] En pratique, on peut utiliser des arbres de décision binaires (ou BDD)
+    pour simplifier.
+  \end{itemize}
+  \vspace{0.5em}
+  Table de décision:
+
+  \vspace{0.5em}
+  \centering
+  \begin{tabular}{p{1.5cm}||p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}|
+      p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}}
+    \hline
+    $C_1$ & $0$ & $1$ & $2$ & $0$ & $1$ & $2$ & $X$ & $0$ & $1$ & $2$ \\ \hline
+    $C_2$ & $F$ & $F$ & $F$ & $T$ & $T$ & $T$ & $F$ & $T$ & $T$ & $T$ \\ \hline
+    $C_3$ & $F$ & $F$ & $F$ & $F$ & $F$ & $F$ & $T$ & $T$ & $T$ & $T$ \\ \hline \hline
+    $A_1$ & $X$ & $X$ &     &     &     &     & $X$ &     &     &     \\ \hline
+    $A_2$ &     &     & $X$ &     &     &     &     &     & $X$ &     \\ \hline
+    $A_3$ &     &     &     &     & $X$ & $X$ &     &     &     & $X$ \\ \hline
+    $A_4$ &     &     &     & $X$ &     &     &     & $X$ &     &     \\ \hline
+  \end{tabular}
+\end{frame}
+
+
+\tikzset{
+  myneg/.style={
+    decoration={
+      markings,
+      mark=at position 0.5 with
+      {\draw (0,0) arc (0:180:#1) (0,0) arc (180:360:#1);}
+    },
+    postaction=decorate
+  },
+  myneg/.default=6pt,
+  mynode/.style={
+    draw,
+    circle,
+    minimum size=20pt
+  }
+}
+
+\begin{frame}[fragile]{Tables de décisions et graphes cause-effets}
+  \begin{columns}
+    \column{0.5\textwidth}
+    \hspace{-2em}
+  \begin{tikzpicture}[node distance=1cm and 2cm]
+    \node[mynode] (b) at (0,0) {$C_2$};
+    \node[mynode,above=of b] (a) {$C_1$};
+    \node[mynode,below=of b] (c) {$C_3$};
+    \node[draw,circle,minimum size=10pt,right=of b] (d) {};
+    \node[mynode,above right=of d] (e) {$A_1$};
+    \node[mynode,below right=of d] (f) {$A_2$};
+    \coordinate (aux) at (d.west);
+    \draw (a) -- (aux);
+    \draw (b) -- (aux);
+    \draw[myneg] (c) -- (aux);
+    \path
+    pic[draw,angle radius=35pt,"\raisebox{20pt}{$\land$}",
+      angle eccentricity=1.25]
+    {angle=a--aux--c};
+    \draw[]
+    (d) -- (e);
+    \draw[myneg]
+    (d) -- (f);
+    \node[align=center, above=-0.1em of a] {{\scriptsize Le mot de passe est correct}};
+    \node[align=center, below left=0.2 and -3.5em of b] {{\scriptsize Le compte est actif}};
+    \node[align=center, below left=0.2 and -4.5em of c] {{\scriptsize L'utilisateur est bloqué}};
+    \node[align=center, above=-0.1em of e] {{\scriptsize Autorisation}};
+    \node[align=center, above=-0.1em of f] {{\scriptsize Refus}};
+  \end{tikzpicture}
+  \column{0.5\textwidth}
+  \hspace{-2em}
+  \begin{tabular}{p{1.5cm}||p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}}
+    \hline
+    $C_1$ & $X$ &     & $X$ &     & $X$ & \ldots \\ \hline
+    $C_2$ &     & $X$ & $X$ &     &     & \ldots \\ \hline
+    $C_3$ &     &     &     & $X$ & $X$ &     \\ \hline \hline
+    $A_1$ &     &     & $X$ &     &     &     \\ \hline
+    $A_2$ & $X$ & $X$ &     & $X$ & $X$ & \ldots \\ \hline
+  \end{tabular}
+  \end{columns}
+  \begin{itemize}
+    \item[$\triangleright$] Permet de formaliser les relations logiques au sein d'une spécification
+    \item[$\triangleright$] Permet de générer des tables de décision
+    \item[$\triangleright$] Mais peu utilisé en pratique.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Machines à états}
+  Certains systèmes ont un comportement dépendant d'un état interne, typiquement les systèmes
+  réactifs:
+  \begin{itemize}
+  \item[$\triangleright$] On peut modéliser ce type de système via des machines à état.
+  \item[$\triangleright$] Un cas de test doit donc reproduire une succession de transitions
+    pour aller vers un état désiré.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Machines à états}
+  \begin{columns}
+    \column{0.4\textwidth}
+  \begin{tikzpicture}
+    \node[mynode,minimum size=25pt,inner sep=1pt] (a) at (0,0) {\scriptsize init};
+    \node[mynode,minimum size=22pt] (a2) at (0,0) {};
+    \node[mynode,minimum size=25pt,below=of a] (b) {\scriptsize payer};
+    \node[mynode,minimum size=25pt,below left=of b] (c1) {\scriptsize café};
+    \node[mynode,minimum size=25pt,below=of c1, align=center] (d1) {\scriptsize verser \\ \scriptsize café};
+    \node[mynode,minimum size=25pt,below right=of b, align=center] (c2) {\scriptsize thé};
+    \node[mynode,minimum size=25pt,below=of c2, align=center] (d2) {\scriptsize verser \\ \scriptsize thé};
+    \draw[->,thick] (a) -- (b);
+    \draw[->,thick] (b) -- (c1);
+    \draw[->,thick] (c1) -- (d1);
+    \draw[->,thick] (b) -- (c2);
+    \draw[->,thick] (c2) -- (d2);
+    \path[->,thick] (d1) edge[bend left=45] (a);
+    \path[->,thick] (d2) edge[bend right=45] (a);
+  \end{tikzpicture}
+    \column{0.6\textwidth}
+    \textbf{Exemples de séquences de test:}
+    \begin{itemize}
+      \item Payer, puis choisir un café et vérifier que la machine fait du café.
+      \item Payer, puis choisir un thé et vérifier que la machine fait du thé.
+    \end{itemize}
+    \vspace{1em}
+    \textbf{Plusieurs critères de couverture possibles:}
+    \begin{itemize}
+    \item tous les états ;
+    \item toutes les transitions ;
+    \item \ldots
+    \end{itemize}
+    \vspace{0.5em}
+    \begin{itemize}
+      \item[$\triangleright$] Voir les critères de couverture au prochain cours.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+%\section{Bilan}
 
 \begin{frame}[standout]
   Des questions ?
