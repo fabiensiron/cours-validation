@@ -1,6 +1,7 @@
 LECTURES=TP1-test/TP1_test.pdf \
          TP2-functional/TP2_functional.pdf \
-	 TP3-structural/TP3_structural.pdf
+	 TP3-structural/TP3_structural.pdf \
+	 TP4-static/TP4_static.pdf
 
 all: $(LECTURES)
 
