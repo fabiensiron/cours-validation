@@ -29,6 +29,137 @@
   \tableofcontents%[hideallsubsections]
 \end{frame}
 
+\begin{frame}{Limites du test traditionnel}
+  Dans les deux derniers cours, on a vu:
+  \begin{itemize}
+    \item des techniques de sélection de test fonctionnel (en boîte noire) pour tenter
+      de limiter leur combinatoire.
+      \begin{itemize}
+        \item Traite difficilement les cas particuliers.
+        \item Peut nécessiter un nombre de cas de tests considérables.
+        \item Repose beaucoup sur des heuristiques posant des hypothèses sur la conception
+          du programme.
+      \end{itemize}
+    \item des techniques de sélection de test structurel (en boîte blanche) pour tenter
+      de maximiser leur couverture.
+      \begin{itemize}
+        \item Nécessite l'accès aux sources, pouvant biaiser les tests.
+        \item Difficile à automatiser dû à la complexité des algorithmes de génération.
+        \item Repose en réalité \textit{aussi} sur des heuristiques posant des hypothèses
+          sur la conception du programme (e.g. comportement uniforme sur un chemin).
+      \end{itemize}
+  \end{itemize}
+
+  \pause
+  \begin{itemize}
+  \item[$\triangleright$] Dans les deux cas, il n'y a en réalité aucunes garanties.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Limites du test traditionnel}
+  Quelles alternatives ?
+  \begin{itemize}
+    \item Analyse Statique et Méthodes Formelles
+      \begin{itemize}
+        \item[$\triangleright$] Propose des garanties fortes mais \ldots
+        \item[$\triangleright$] Peut difficilement passer à l'échelle
+        \item[$\triangleright$] Pose souvent le dilemne entre précision et automatisation
+        \item[$\triangleright$] Sera abordé dans les deux prochains cours
+      \end{itemize}
+    \item Test aléatoire et fuzzing
+      \begin{itemize}
+        \item[$\triangleright$] Ne propose aucune garanties mais \ldots
+        \item[$\triangleright$] Permet de tester de manière automatisé un grand nombre de cas
+        \item[$\triangleright$] Augmente la confiance dans le programme
+        \item[$\triangleright$] Permet de trouver de trouver de manière empirique un
+          grand nombre de bugs dans les cas où 1) les tests sont insuffisants et 2)
+          l'analyse statique ou les méthodes formelles trop couteuses (cas d'école, la compilation).
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Le test aléatoire ou fuzzing}   \metroset{block=fill}
+  \begin{block}{Définition}
+    Le \textit{fuzzing} est une technique de test automatique qui exécute de manière répétée
+    un programme avec des entrées générées dans le but de solliciter un comportement non attendu.
+  \end{block}
+  \begin{itemize}
+    \item Le processus est \alert{ \bf itératif}, mais \alert{ \bf automatisé}
+    \item En particulier, les entrées sont \alert{ \bf générées }, typiquement aléatoirement
+    \item Le but est bien de détecter un \alert{ \bf comportement inattendu} du programme, typiquement un crash
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Le test aléatoire ou fuzzing}   \metroset{block=fill}
+
+  \begin{tikzpicture}
+    \node[mrect,minimum width=1.3cm, minimum height=1.2cm](init) {Initialisation};
+    \node[mrect,minimum width=1.3cm, minimum height=1.2cm](gen) [right=1.5em of init]
+         {Génération des entrées};
+    \node[mrect,minimum width=1.3cm, minimum height=1.2cm](exec) [right=1.5em of gen]
+         {Exécution du programme};
+    \node[mdec](violation) [right=1.5em of exec]
+         {{\footnotesize Violation ?}};
+    \node[mrect,minimum width=1.3cm, minimum height=1.2cm](verdict) [right=1.5em of violation]
+         {Verdict};
+
+    \draw[->,very thick] (init) -- (gen);
+    \draw[->,very thick] (gen) -- (exec);
+    \draw[->,very thick] (exec) -- (violation);
+    \draw[->,very thick] (violation) -- ++(0,5em) -| (gen);
+    \draw[->,very thick] (violation) -- (verdict);
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Le test aléatoire ou fuzzing}   \metroset{block=fill}
+  Il existe plusieurs caractèristiques de fuzzing :
+  \begin{enumerate}
+    \item \alert{\bf Le type de donnée}: les entrées peuvent être considérées comme \alert{ \bf structurées} ou non
+      \begin{itemize}
+        \item[$\triangleright$] {\it Exemple: un flux audio (non structuré), du code source (structuré)}
+      \end{itemize}
+    \item \alert{\bf La génération de donnée}: les entrées peuvent être \alert{ \bf générées} directement
+      ou bien être issues d'une \alert{ \bf mutation } de données existantes
+      \begin{itemize}
+      \item[$\triangleright$] {\it Exemple: une image transformée (mutation), un nombre (génération brute)}
+      \end{itemize}
+    \item \alert{\bf La rétroaction }: le verdict peut dépendre uniquement du caractère observable du
+      programme lorsque le processus est en \alert{ \bf boîte noire} ou bien peut être guidée par la
+      couverture lorsque le processus est en \alert{\bf boîte blanche}.
+      \begin{itemize}
+      \item[$\triangleright$] {\it Exemple: un générateur de nombre (boîte noire), un générateur intelligent
+        d'image regardant la couverture (boîte blanche) }
+      \end{itemize}
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Le test aléatoire ou fuzzing}   \metroset{block=fill}
+  Familles de fuzzing :
+  \begin{itemize}
+    \item Le fuzzing historique: non structuré, sans mutation et avec une rétroaction limitée
+    \item Le fuzzing orienté génération: structuré, mais sans mutation et avec une rétroaction limitée
+    \item Le fuzzing orienté mutation: non structuré, mais avec mutation et une rétroaction de la couverture
+  \end{itemize}
+\end{frame}
+
+\section{Fuzzing historique}
+
+\begin{frame}{Le fuzzing historique}   \metroset{block=fill}
+  {\it TODO}
+\end{frame}
+
+\section{Fuzzing orienté génération}
+
+\begin{frame}{Le fuzzing orienté génération}   \metroset{block=fill}
+  {\it TODO}
+\end{frame}
+
+
+\section{Fuzzing orienté mutation}
+
+\begin{frame}{Le fuzzing orienté mutation}   \metroset{block=fill}
+  {\it TODO}
+\end{frame}
 
 \begin{frame}[standout]
   Des questions ?
