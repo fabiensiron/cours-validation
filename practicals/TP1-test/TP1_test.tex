@@ -4,7 +4,7 @@
 \usepackage[top = 2.5cm, bottom = 2.5cm, left = 2.5cm, right = 2.5cm]{geometry} 
 \usepackage{multirow} % Multirow is for tables with multiple rows within one cell.
 \usepackage{booktabs} % For even nicer tables.
-\usepackage{graphicx} 
+\usepackage{graphicx}
 \usepackage{setspace}
 \usepackage{array}
 \setlength{\parindent}{0in}
@@ -24,7 +24,7 @@
 \rhead{\footnotesize F. Siron \& C. Vigourt} %<---- Fill in your lastnames.
 % Similar commands work for the footer (\lfoot, \cfoot and \rfoot).
 % We want to put our page number in the center.
-\cfoot{\footnotesize \thepage} 
+\cfoot{\footnotesize \thepage}
 \newif\ifcorrection \correctionfalse
 
 \newcommand{\nat}{\mathbb{N}^*}
@@ -34,9 +34,9 @@
 \date{November 2025}
 
 \begin{document}
-\thispagestyle{empty} % This command disables the header on the first page. 
+\thispagestyle{empty} % This command disables the header on the first page.
 
-\begin{tabular}{>{\raggedleft\arraybackslash}p{15.5cm}} % This is a simple tabular environment to align your text nicely 
+\begin{tabular}{>{\raggedleft\arraybackslash}p{15.5cm}} % This is a simple tabular environment to align your text nicely
 {\large \bf Test \& Validation} \\
 {EPITA, GISTRE, Année 2025} \\
 \end{tabular}
@@ -54,12 +54,12 @@
 	{\Large \bf TP 1 - Tests sur FFmpeg
  \ifcorrection  \textit{(Correction)} \fi } % <---- Don't forget to put in the right number
 	\vspace{2mm}
-	
+
 	{ 7 Novembre 2025 }
         % YOUR NAMES GO HERE
 	%{\bf Name 1 (xx\%), Name 2 (xx\%) (\& Name 3 (xx\%))} % <---- Fill in your names here!
-		
-\end{center}  
+
+\end{center}
 
 \vspace{0.4cm}
 
@@ -90,7 +90,7 @@ Pour chaque question, vous devrez proposer au moins deux commandes:
     \item une autre pour \textbf{vérifier le résultat} (oracle).
 \end{itemize}
 Ces commandes peuvent utiliser des outils fournis par \verb+FFmpeg+, ou être intégrées dans un script. Enfin, pour cet exercice, la commande de génération d'un fichier mp4 de test est donné :
-\verb+ffmpeg -f lavfi -i nullsrc=s=1280x720 -filter_complex+\\ 
+\verb+ffmpeg -f lavfi -i nullsrc=s=1280x720 -filter_complex+\\
 \verb|"geq=random(1)*255:128:128;aevalsrc=-2+random(0)"|
 \verb+-t 5 output.mp4+
 
@@ -127,7 +127,7 @@ L'objectif est d'évaluer l'évolution de la consommation de ressources
 (cpu, mémoire) en fonction de la taille des images traitées.
 
 \vspace{0.5em}
-Pour faciliter cet exercice, l'utilisation de \textbf{Python} est vivement conseillé
+Pour faciliter cet exercice, l'utilisation de \textbf{Python} est vivement conseillée
 (mais tous les langages sont autorisés). Pour Python, les bibliothèques suivantes peuvent être utiles : \texttt{numpy}, \texttt{matplotlib}, \texttt{re} et  bien entendu \texttt{subprocess}.
 
 \vspace{0.5em}
@@ -154,7 +154,7 @@ Pour faciliter cet exercice, l'utilisation de \textbf{Python} est vivement conse
         \end{itemize}
         \item \textbf{Non-régression.} Nous voulons maintenant 
         transformer ce script de
-        benchmark en un test de non-regression. Comment garantir
+        benchmark en un test de non-régression. Comment garantir
         que la tendance du comportement observé reste inchangé d'une
         version de \texttt{FFmpeg} à une autre ? \\
         \textit{(Indice: mesurez la corrélation entre le nombre de
@@ -178,7 +178,7 @@ Pour faciliter cet exercice, l'utilisation de \textbf{Python} est vivement conse
     Nous nous concentrons sur la fonction \verb+negate_packed8+ de \verb+libavfilter/vf_negate.c+, utilisées pour inverser
     la couleur des pixels. Pour comprendre le fonctionnement, voici la liste des paramètres :
     \begin{itemize}
-        \item \verb+ssrc+ et \verb+sdst+: pointeurs vers les tableau de pixels.
+        \item \verb+ssrc+ et \verb+sdst+: pointeurs vers les tableaux de pixels.
         \item \verb+slinesize+ et \verb+dlinesize+: nombre d'octets par ligne des images.
         \item \verb+w+ et \verb+h+: largeur et hauteur de l'image en pixels.
         \item \verb+step+: nombre de composantes par pixel (e.g.,
@@ -194,8 +194,8 @@ Pour faciliter cet exercice, l'utilisation de \textbf{Python} est vivement conse
     \item \textbf{Préparation.}
       \begin{itemize}
           \item Isoler la fonction \verb+negate_packed8+ dans un
-          fichier auto-contenant (sans dépendances externes autres que la libc).
-           \item Créer une archive zip contenant le fichier et le
+          fichier auto-contenu (sans dépendances externes autres que la libc).
+           \item Créer une archive zip contenant le fichier et la
     fournir à \verb+PathCrawler+, disponible à cette url : \url{http://pathcrawler-online.com:8080/}. Remplir les différents
     champs puis sélectionner "\textit{Customize test parameters}".
       \end{itemize}
@@ -204,16 +204,16 @@ Pour faciliter cet exercice, l'utilisation de \textbf{Python} est vivement conse
         \item Dans un premier temps, considérons une image de taille
         fixe de 1 pixel ($h = 1$ et $w = 1$) pour se concentrer sur
         le corps des deux boucles. Quels domaines
-        de valeurs faut-il donner au variables et aux tableaux pour maximiser la couverture du corps des deux boucles ?
+        de valeurs faut-il donner aux variables et aux tableaux pour maximiser la couverture du corps des deux boucles ?
         \item Examiner les prédicats de chemins de chaque test
         (onglet \textit{Path Predicate}). Est-ce plus efficace que
         de générer naïvement toutes les combinaisons possibles ?
         Si oui, pourquoi ? Quantifier ce gain.
-       
+
     \end{itemize}
     \item \textbf{Images de petite taille}
     \begin{itemize}
-        \item Considérons maintenant des images de taille variables. Nous prendrons des images de 0 à 4 pixels ($h \in [0, 2]$ et $w \in [0, 2]$). En gardant, les autres paramètres
+        \item Considérons maintenant des images de taille variable. Nous prendrons des images de 0 à 4 pixels ($h \in [0, 2]$ et $w \in [0, 2]$). En gardant, les autres paramètres
         de la question précédente, pourquoi cela ne fonctionne-t-il pas ?
         \item Cela peut être corrigé en réduisant le domaine d'analyse
         de \texttt{step}, en ne regardant que le cas RGB ou RGBA par exemple.
