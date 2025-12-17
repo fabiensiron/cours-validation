@@ -18,7 +18,7 @@
 % \date{\today}
 \date{}
 \author{\textbf{Fabien Siron}}
-\institute{EPITA, CEA List, Laboratoire de Sécurité et Sûreté des Logiciels (LSL) \\
+\institute{EPITA, CEA List \\
            \texttt{fabien.siron@epita.fr}}
 \titlegraphic{\includegraphics[height=1.5cm]{list.png}\includegraphics[height=1.2cm]{Epita.png}}
 
@@ -37,11 +37,11 @@
   \begin{figure}
     \centering
   \begin{tikzpicture}
-    \node[mrect,fill=hanblue, text=white,
+    \node[mrect,fill=hanblue!30, draw=black!30, text=white,
       minimum width=3cm, minimum height=1.5cm](f1) {$f$};
-    \draw[<-, very thick]
+    \draw[<-, very thick,black!30]
       ($(0,0cm)+(f1.west)$) -- ++(-2, 0) node[anchor=east] {Entrées};
-    \draw[->, very thick]
+    \draw[->, very thick,black!30]
       ($(0,0cm)+(f1.east)$) -- ++(2, 0) node[anchor=west] {Sorties};
 
     \node[mrect,fill=white, text=white,
@@ -56,7 +56,7 @@
       ($(-6cm,-2cm)+(f1)$) -- ++(14, 0);
     \node[cloud, draw, fill=gray!20, aspect=2](spec)
          [below left=0.5cm and 1cm of f1] {Spécification};
-    \draw[->,dashed] (spec) -- (f1);
+    \draw[->,dashed,black!30] (spec) -- (f1);
     \draw[->,dashed] (spec) -- (f2);
 
     \node[rectangle,thick,fill=hanblue, minimum width=0.2cm](n1)
@@ -82,14 +82,32 @@
     \draw[->] (n6) -- (n2);
     \draw[->] (n2) -- (n7);
 
-    \node[](l1) [above=0cm of f1] {\textit{Black-box}};
+    \node[](l1) [color=black!30,above=0cm of f1] {\textit{Black-box}};
     \node[](l2) [below=0cm of f2] {\textit{White-box}};
   \end{tikzpicture}
   \end{figure}
 \end{frame}
 
 \begin{frame}[fragile]{Motivation} \metroset{block=fill}
-  {\it Add a motivation example, the TimSort Python algorithm for instance. }
+  \begin{algorithmic}[1]
+    \Procedure{HybridSort}{$v$}
+    \State $n \gets \text{size}(v)$
+    \State $runs \gets []$ \Comment{Runs stack}
+    \For{$start \in \text{range}(0, n, \mathbf{MIN\_RUN})$}
+      \State $run = \text{insertion\_sort}(v[start\,\ldots\,\text{min}(start + \mathbf{MIN\_RUN},\,n)])$
+      \State $runs \gets \text{push}(runs,\,run)$
+    \EndFor
+    \While{$\text{size}(runs) > 1$}
+      \State $runs \gets \text{push}(runs,\,\text{merge}(\text{pop}(runs),\,\text{pop}(runs)))$
+    \EndWhile
+    \Return{$runs[0]$}
+    \EndProcedure
+  \end{algorithmic} \only<2>{
+  Tri hybride inspiré de \textsc{TimSort} (\textsc{CPython}). Comportement hétérogène entre:
+  \begin{itemize}
+    \item[$\triangleright$] les petits tableaux (plus petits que $\mathbf{MIN\_SORT}$): tri par insertion
+    \item[$\triangleright$] les grands tableaux (plus grands que $\mathbf{MIN\_SORT}$): tri par fusion
+  \end{itemize}}
 \end{frame}
 
 \begin{frame}[fragile]{Objectifs du cours} \metroset{block=fill}
@@ -181,7 +199,7 @@ int main() {
     en fonction du motif (séquence, condition \ldots)
   \end{itemize}
   \vspace{1em}
-  Considérons les éléments de grammaires clés d'un langage impératif:
+  Considérons les éléments de grammaire clés d'un langage impératif:
   \[
   \begin{array}{rcl}
     s   & ::=  & x \mathtt{:=} e \\
@@ -367,9 +385,19 @@ int main() {
 
 \end{frame}
 
-\section{Critère de Couverture basé Flot de Contrôle}
+\section{Critère de Couverture basés Flot de Contrôle}
 
-\begin{frame}[fragile]{Critères de couverture basé Flot de Contrôle} \metroset{block=fill}
+\begin{frame}[fragile]{Critères de couverture basés Flot de Contrôle} \metroset{block=fill}
+  \textbf{Critères de couverture basés sur le flot de contrôle}
+  \begin{itemize}
+    \item Critères généralement basés sur la structure du CFG
+    \item Permet de couvrir plusieurs éléments:
+      \begin{itemize}
+        \item[$\triangleright$] les transitions (les \textit{décisions} du programme) ;
+        \item[$\triangleright$] les noeuds (les \textit{instructions} du programme) ;
+        \item[$\triangleright$] \ldots
+      \end{itemize}
+  \end{itemize}
 \end{frame}
 
 \begin{frame}[fragile]{Couverture des instructions} \metroset{block=fill}
@@ -401,7 +429,7 @@ int f(int a, int b) {
       \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s2) at (0, -2)
            {$a = b$};
       \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s3) at (-2, -4)
-           {$\mathbf{ret}\; b / x$};
+           {$\mathbf{ret}\; \frac{b}{x}$};
       \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s4) at (2, -4)
            {$\mathbf{ret}\;1$};
 
@@ -420,7 +448,7 @@ int f(int a, int b) {
     \begin{tabular}{l || c c c}
       \hline
       Test & a & b & couverture \\
-      \hline
+      \hline \hline
       Test 1 & 1 & 1 & l1, l2, l3 \\
       Test 2 & 0 & 1 & l1, l2, l4 \\
       \hline
@@ -456,11 +484,11 @@ int f(int a, int b) {
       \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s1) at (0, 0)
            {$x \mathtt{:=} 0$};
       \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s2) at (0, -2)
-           {$a != b$};
+           {$a \neq b$};
       \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s3) at (-2, -4)
            {$x \mathtt{:=} 2$};
       \node[circle, draw, fill=gray!30, thick, minimum width=1cm, align=center]
-           (s4) at (0, -6) {$\mathbf{ret};$\\$(a + b)/x$};
+           (s4) at (0, -6) {$\mathbf{ret};$\\$\frac{a + b}{x}$};
 
       \node (l1) [right=1em of s1] {$//\;l1$};
       \node (l2) [right=1em of s2] {$//\;l2$};
@@ -472,13 +500,13 @@ int f(int a, int b) {
       \draw[->,thick] (s3) -> (s4);
       \draw[->,thick] (s2) -> (s4);
     \end{tikzpicture}
-    
+
     \column{0.3\textwidth}
     Jeu de test couvrant:\\ \vspace{1em}
     \begin{tabular}{l || c c c}
       \hline
       Test & a & b & couverture \\
-      \hline
+      \hline \hline
       Test 1 & 1 & 0 & l1, l2, l3, l4 \\
       \hline
     \end{tabular}
@@ -514,11 +542,11 @@ int f(int a, int b) {
       \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s1) at (0, 0)
            {$x \mathtt{:=} 0$};
       \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s2) at (0, -2)
-           {$a != b$};
+           {$a \neq b$};
       \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s3) at (-2, -4)
            {$x \mathtt{:=} 2$};
       \node[circle, draw, fill=gray!30, thick, minimum width=1cm, align=center]
-           (s4) at (0, -6) {$\mathbf{ret};$\\$(a + b)/x$};
+           (s4) at (0, -6) {$\mathbf{ret};$\\$\frac{a + b}{x}$};
 
       \node (l1) [right=1em of s1] {$//\;l1$};
       \node (l2) [right=1em of s2] {$//\;l2$};
@@ -530,13 +558,13 @@ int f(int a, int b) {
       \draw[->,thick] (s3) -> (s4);
       \draw[->,thick] (s2) -> (s4);
     \end{tikzpicture}
-    
+
     \column{0.3\textwidth}
     Jeu de test couvrant:\\ \vspace{1em}
     \begin{tabular}{l || c c c}
       \hline
       Test & a & b & couverture \\
-      \hline
+      \hline \hline
       Test 1 & 1 & 0 & l1, l2, l3, l4 \\
       Test 2 & 1 & 1 & l1, l2, l4 \\
       \hline
@@ -588,7 +616,7 @@ int f(int a, int b) {
       \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s3) at (-2, -4)
            {$x \mathtt{:=} 2$};
       \node[circle, draw, fill=gray!30, thick, minimum width=1cm, align=center]
-           (s4) at (0, -6) {$\mathbf{ret};$\\$(a + b)/x$};
+           (s4) at (0, -6) {$\mathbf{ret};$\\$\frac{a + b}{x}$};
 
       \node (l1) [right=1em of s1] {$//\;l1$};
       \node (l2) [right=1em of s2] {$//\;l2$};
@@ -600,13 +628,13 @@ int f(int a, int b) {
       \draw[->,thick] (s3) -> (s4);
       \draw[->,thick] (s2) -> (s4);
     \end{tikzpicture}
-    
+
     \column{0.3\textwidth}
     Jeu de test couvrant:\\ \vspace{1em}
     \begin{tabular}{l || c c c}
       \hline
       Test & a & b & couverture \\
-      \hline
+      \hline \hline
       Test 1 & 1 & 0 & l1, l2, l3, l4 \\
       Test 2 & 1 & 1 & l1, l2, l4 \\
       \hline
@@ -662,14 +690,13 @@ int f(int a, int b) {
     \begin{tabular}{l || c c c}
       \hline
       Test & a & b & couverture \\
-      \hline
-      Test 1 & 1 & 1 & l1, l2, l3, l5 \\
+      \hline \hline
+      Test 1 & 1 & 1 & l1, l2, l5 \\
       Test 2 & 2 & 1 & l1, l3 \\
       \hline
     \end{tabular}
     \begin{itemize}
-      \item[$\triangleright$] l2, l3 is not tested
-        \textbf{TODO, trigger a zero division}
+      \item[$\triangleright$] Still possible to have a division-by-zero in l2.
     \end{itemize}
   \end{columns}
 \end{frame}
@@ -800,7 +827,7 @@ linenos]{c}
 \end{frame}
 
 \begin{frame}[fragile]{Couverture des conditions et décisions multiples} \metroset{block=fill}
-  \alert{\bf Objectif}: couvrir toutes les combinaisons de condition dans le CFG
+  \alert{\bf Objectif}: couvrir toutes les combinaisons de conditions dans le CFG
   \begin{itemize}
     \item[$\triangleright$] Exponentiel vis-à-vis du nombre de conditions (16 cas ci-dessous).
   \end{itemize}
@@ -833,23 +860,74 @@ linenos]{c}
 \end{frame}
 
 \begin{frame}[fragile]{Couverture des conditions/décisions multiples modifiées} \metroset{block=fill}
+  \alert{\bf Objectif}: couvrir toutes les conditions influant la décision.
+  \begin{itemize}
+  \item[$\triangleright$] Critère minimal de la DO-178C pour les systèmes à risque
+    catastrophique (DAL-A).
+  \item[$\triangleright$] Couvre toutes les conditions (élémentaires).
+  \item[$\triangleright$] Couvre toutes les décisions.
+  \item[$\triangleright$] Chaque condition influence la décision indépendamment des autres.
+  \item[$\triangleright$] Permet de limiter le nombre de tests à environ $N + 1$ tests pour $N$ conditions.
+  \end{itemize}
+
+  Méthode de construction classique:
+  \begin{enumerate}
+    \item Énumérer toutes les combinaisons de conditions
+    \item Calculer les compléments pour chaque condition (cas où seule la condition est inversée)
+    \item Extraire un jeu de test tel que:
+      \begin{itemize}
+        \item[$\triangleright$] Il existe un test pour chaque complément d'une condition
+          ssi il influence la décision.
+      \end{itemize}
+  \end{enumerate}
 \end{frame}
 
-\begin{frame}[fragile]{Critères de couverture basé Flot de Contrôle: Syntèse} \metroset{block=fill}
+\begin{frame}[fragile]{Couverture des conditions/décisions multiples modifiées: illustration} \metroset{block=fill}
+  {\scriptsize
+  \begin{tabular}{|c||c|c|c|c||c||c|c|c|c|} \hline
+    & $Vitesse > 100$ & $Pente > 30$ & $Mode = 1$ & $Mode = 2$ & $Freiner$        & $Vitesse$ & $Pente$ & $Mode = 1$ & $Mode = 2$ \\ \hline \hline
+    1 &     Faux      & Faux         &  Faux      & Faux       & \alert{\bf Faux} &    -      &     -   &      -     &      -     \\ \hline
+ \only<1-3>{2 &     Faux      & Faux         &  Faux      & Vrai       & \alert{\bf Faux} &    10     &     6   &      -     &      -}
+ \only<4>{\alert{\bf 2} & \bf Faux & \bf Faux & \bf Faux & \bf Vrai & \alert{\bf Faux} & \bf 10 & \alert{\bf 6}   & \bf - & \bf -}
+ \only<5->{\bf 2 & \bf Faux & \bf Faux &  \bf Faux & \bf Vrai       & \alert{\bf Faux} &  \bf 10 &\bf  6   & \bf  - & \bf -}     \\ \hline
+    3 &     Faux      & Faux         &  Vrai      & Faux       & \alert{\bf Faux} &    11     &     7   &      -     &      -     \\ \hline
+    5 &     Faux      & Vrai         &  Faux      & Faux       & \alert{\bf Faux} &    -      &     -   &      7     &      6     \\ \hline
+\only<1-4>{6 &     Faux      & Vrai         &  Faux      & Vrai       & \alert{\bf Vrai} &    -      &     2   &      -     &      5 }
+\only<5>{\alert{\bf 6} & \bf Faux \bf  & \bf Vrai & \bf Faux & \bf Vrai  & \alert{\bf Vrai} & \bf -  &  \bf 2  &  \bf - & \bf     5 }
+\only<6->{\bf 6 & \bf Faux & \bf Vrai  &  \bf Faux & \bf Vrai & \alert{\bf Vrai} &  \bf  -    & \bf  2  & \bf  -     & \bf   5 }    \\ \hline
+    7 &     Faux      & Vrai         &  Vrai      & Faux       & \alert{\bf Vrai} &    -      &     3   &      5     &      -     \\ \hline
+\only<1>{9 &     Vrai      & Faux         &  Faux      & Faux  & \alert{\bf Faux} &    -      &     -   &     11     &     10    }
+\only<2>{\alert{\bf 9} & \bf Vrai & \bf Faux & \bf Faux & \bf Faux & \alert{\bf Faux} & \bf - & \bf -   & \bf 11     & \alert{\bf  10}   }
+\only<3->{\bf 9 &  \bf Vrai & \bf Faux  & \bf Faux & \bf Faux  & \alert{\bf Faux} &  \bf  -   & \bf -   & \bf 11     & \bf 10    }\\ \hline
+\only<1-2>{10 &     Vrai      & Faux         &  Faux      & Vrai       & \alert{\bf Vrai} &    2      &     -   &      -     &      9}
+\only<3>{\alert{\bf 10} & \bf Vrai & \bf Faux & \bf Faux & \bf Vrai & \alert{\bf Vrai} & \alert{\bf 2} & \bf -   & \bf   -     & \bf   9}
+\only<4->{\bf10 & \bf Vrai & \bf Faux & \bf Faux & \bf Vrai    & \alert{\bf Vrai} &  \bf  2   & \bf  -   &  \bf  -     & \bf  9}     \\ \hline
+\only<1>{\alert{\bf 11} &\bf Vrai & \bf Faux &  \bf Vrai & \bf Faux & \alert{\bf Vrai} & \bf 3 & \bf - &  \alert{\bf 9} & \bf  -     }
+\only<2->{\bf 11 & \bf Vrai & \bf Faux &  \bf Vrai & \bf Faux  & \alert{\bf Vrai} & \bf 3 & \bf -   &  \bf  9       &  \bf   -     }\\ \hline
+   13 &     Vrai      & Vrai         &  Faux      & Faux       & \alert{\bf Faux} &    -      &     -   &     15     &     14     \\ \hline
+   14 &     Vrai      & Vrai         &  Faux      & Vrai       & \alert{\bf Vrai} &    -      &     -   &      -     &     13     \\ \hline
+   15 &     Vrai      & Vrai         &  Vrai      & Faux       & \alert{\bf Vrai} &    -      &     -   &     13     &      -     \\ \hline
+  \end{tabular}}
+\end{frame}
+
+\begin{frame}[fragile]{Critères de couverture basés Flot de Contrôle: Syntèse\footfullcite{zhu1997}} \metroset{block=fill}
+  \vspace{-0.5em}
+  \begin{figure} \centering
   \begin{tikzpicture}
-    \node (chemins) {\alert{\bf Tous les chemins}};
+    \node (chemins) {\alert{\bf \footnotesize Tous les chemins}};
     \node[align=center] (condmult) [below=2em of chemins]
-         {\alert{\bf Toutes les conditions} \\ \alert{\bf multiples}};
+         {\alert{\bf \footnotesize Toutes les conditions} \\ \alert{\bf \footnotesize multiples}};
     \node[align=center] (condmod) [below=2em of condmult]
-         {\alert{\bf Toutes les conditions} \\ \alert{\bf et décisions modifiées (MC/DC)}};
+         {\alert{\bf \footnotesize Toutes les conditions} \\
+           \alert{\bf \footnotesize et décisions modifiées (MC/DC)}};
     \node[align=center] (conddec) [below=2em of condmod]
-         {\alert{\bf Toutes les conditions} \\ \alert{\bf et décisions}};
+         {\alert{\bf \footnotesize Toutes les conditions} \\ \alert{\bf \footnotesize et décisions}};
     \node[align=center] (decisions) [below left=1.5em and 1em of conddec]
-         {\alert{\bf Toutes les décisions}};
+         {\alert{\bf \footnotesize Toutes les décisions}};
     \node[align=center] (conditions) [below right=1.5em and 1em of conddec]
-         {\alert{\bf Toutes les conditions}};
+         {\alert{\bf \footnotesize Toutes les conditions}};
     \node[align=center] (instructions) [below=4em of conddec]
-         {\alert{\bf Toutes les instructions}};
+         {\alert{\bf \footnotesize Toutes les instructions}};
 
     \draw[ultra thick, ->] (chemins) -- (condmult);
     \draw[ultra thick,->] (condmult) -- (condmod);
@@ -864,15 +942,313 @@ linenos]{c}
     \draw[ultra thick,->] (up) -- (down);
 
     \node[align=center] (DO178A) [left=1em of condmod]
-         {{\color{hanblue}\bf DO-178C }{\color{hanblue} \bf DAL-A}};
+         {{\color{hanblue}\bf \footnotesize DO-178C }{\color{hanblue} \footnotesize  \bf DAL-A}};
     \node[align=center] (DO178B) [above left=0em and -6em of decisions]
-         {{\color{hanblue}\bf DO-178C }{\color{hanblue} \bf DAL-B}};
+         {{\color{hanblue}\bf \footnotesize DO-178C }{\color{hanblue} \footnotesize \bf DAL-B}};
     \node[align=center] (DO178C) [left=0.5em of instructions]
-         {{\color{hanblue}\bf DO-178C }{\color{hanblue} \bf DAL-C}};
+         {{\color{hanblue}\bf \footnotesize DO-178C }{\color{hanblue} \footnotesize \bf DAL-C}};
   \end{tikzpicture}
+  \end{figure}
 \end{frame}
 
-\section{Critère de Couverture basé Flot de Donnée}
+\section{Critère de Couverture basés Flot de Donnée}
+
+\begin{frame}[fragile]{Critères de couverture basés Flot de Donnée} \metroset{block=fill}
+  \textbf{Critères de couverture basés sur le flot de donnée}
+  \begin{itemize}
+  \item Critères généralement basés sur les usages et définitions des variables
+  \item Lien manquant sur les approches orientées flot de contrôle
+  \item Permet de couvrir plusieurs éléments:
+    \begin{itemize}
+    \item[$\triangleright$] La définition de variables
+    \item[$\triangleright$] L'usage des variables
+    \item[$\triangleright$] L'usage de décisions
+    \item[$\triangleright$] La destruction d'une variable
+    \item[$\triangleright$] \ldots
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Critères de couverture basés Flot de Donnée} \metroset{block=fill}
+  Prenons deux exemples satisfaisant le critère \textit{toutes les décisions}:
+  \begin{itemize}
+  \item Le critère seul n'est pas toujours suffisant
+    \begin{itemize}
+    \item[$\triangleright$] Par exemple, la figure de droite, il n'y a pas de test
+      permettant de détecter que l'usage de $x$ n'est pas toujours fait après sa
+      définition.
+    \end{itemize}
+  \end{itemize}
+  \begin{columns}
+    \column{0.5\textwidth}
+    \begin{figure}
+      \centering
+
+    \begin{tikzpicture}[transform shape, scale=0.7]
+    \node[circle, draw, fill=gray!30, thick, minimum width=0.5cm] (s1) at (0, 0)
+         {$l_1$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=0.5cm] (s2) at (-1, -1)
+         {$l_2$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=0.5cm] (s3) at (1, -1)
+         {$l_3$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=0.5cm] (s4) at (0, -2)
+         {$l_4$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=0.5cm] (s5) at (-1, -3)
+         {$l_5$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=0.5cm] (s6) at (1, -3)
+         {$l_6$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=0.5cm] (s7) at (0, -4)
+         {$l_7$};
+
+    \draw[->,color=deepcarrotorange, very thick] (s1) -> (s2);
+    \draw[->,color=fluorescentorange,very thick] (s1) -> (s3);
+    \draw[->,color=deepcarrotorange, very thick] (s2) -> (s4);
+    \draw[->,color=fluorescentorange, very thick] (s3) -> (s4);
+    \draw[->,color=deepcarrotorange, very thick] (s4) -> (s5);
+    \draw[->,color=fluorescentorange, very thick] (s4) -> (s6);
+    \draw[->,color=deepcarrotorange, very thick] (s5) -> (s7);
+    \draw[->,color=fluorescentorange, very thick] (s6) -> (s7);
+
+    \node[] (l2) [left= 0.5em of s2] {$x := 0$};
+    \node[] (l3) [right= 0.5em of s3] {$z := 0$};
+    \node[] (l5) [left= 0.5em of s5] {$y := 0$};
+    \node[] (l6) [right= 0.5em of s6] {$y := f(x)$};
+
+    \end{tikzpicture}
+    \end{figure}
+
+    \column{0.5\textwidth}
+    \begin{figure}
+    \centering
+    \begin{tikzpicture}[transform shape, scale=0.7]
+    \node[circle, draw, fill=gray!30, thick, minimum width=0.5cm] (s1) at (0, 0)
+         {$l_1$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=0.5cm] (s2) at (-1, -1)
+         {$l_2$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=0.5cm] (s3) at (1, -1)
+         {$l_3$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=0.5cm] (s4) at (0, -2)
+         {$l_4$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=0.5cm] (s5) at (-1, -3)
+         {$l_5$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=0.5cm] (s6) at (1, -3)
+         {$l_6$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=0.5cm] (s7) at (0, -4)
+         {$l_7$};
+
+    \draw[->,color=deepcarrotorange, very thick] (s1) -> (s2);
+    \draw[->,color=fluorescentorange,very thick] (s1) -> (s3);
+    \draw[->,color=deepcarrotorange, very thick] (s2) -> (s4);
+    \draw[->,color=fluorescentorange, very thick] (s3) -> (s4);
+    \draw[->,color=fluorescentorange, very thick] (s4) -> (s5);
+    \draw[->,color=deepcarrotorange, very thick] (s4) -> (s6);
+    \draw[->,color=fluorescentorange, very thick] (s5) -> (s7);
+    \draw[->,color=deepcarrotorange, very thick] (s6) -> (s7);
+
+    \node[] (l2) [left= 0.5em of s2] {$x := 0$};
+    \node[] (l3) [right= 0.5em of s3] {$z := 0$};
+    \node[] (l5) [left= 0.5em of s5] {$y := 0$};
+    \node[] (l6) [right= 0.5em of s6] {$y := f(x)$};
+    \end{tikzpicture}
+    \end{figure}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Critères de couverture basés Flot de Donnée: annotations flot de données}
+  En pratique, on utilise un graphe de flot de contrôle annoté pour chaque variable:
+  \begin{itemize}
+    \item \textbf{Les définitions} des variables, notées $\{d\}$
+    \item \textbf{Les usages} des variables, notées $\{u\}$
+      \begin{itemize}
+        \item Quand l'usage est lié à un calcul, on note $\{\textit{c-use}\}$
+        \item Quand l'usage est lié à une condition (prédicat), on note $\{\textit{p-use}\}$
+      \end{itemize}
+    \item \textbf{Les destructions} des variables, notées $\{k\}$
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Critères de couverture basés Flot de Donnée: annotations flot de données}
+  Illustration sur l'algorithme de \textit{pgcd} pour la variable $p$:
+  \begin{columns}
+    \column{0.5\textwidth}
+\begin{minted}[frame=lines,
+    framesep=2mm,
+    baselinestretch=1.2,
+    bgcolor=gray!20,
+    fontsize=\footnotesize,
+    linenos]{c}
+int pgcd(int x, int y) {
+  int p = x; // B1
+  int q = y; // B2
+  while (p != q) { // P1
+    if (p > q) // P2
+      p = p - q; // B2
+    else
+      q = q - p; // B3
+  }
+  return p; // B4
+}
+\end{minted}
+    \column{0.5\textwidth}
+    \begin{tikzpicture}[transform shape, scale=0.5]
+    \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s1) at (0, 0)
+         {$p := x$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s2) at (0, -2)
+         {$q := y$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s3) at (0, -4)
+         {$p \neq q$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s4) at (0, -6)
+         {$p > q$};
+    \node[shape=ellipse, draw, fill=gray!30, thick, minimum width=1cm] (s5) at (-2, -8)
+         {$p := p - q$};
+    \node[shape=ellipse, draw, fill=gray!30, thick, minimum width=1cm] (s6) at (2, -8)
+         {$q := q - p$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s7) at (0, -10)
+         {$fi$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s8) at (0, -12)
+         {$p$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s9) at (-2, -12)
+         {$$};
+
+    \draw[->,very thick] (s1) -> (s2);
+    \draw[->,very thick] (s2) -> (s3);
+    \draw[->,very thick] (s3) -> (s4);
+    \draw[->,very thick] (s4) -> (s5);
+    \draw[->,very thick] (s4) -> (s6);
+    \draw[->,very thick] (s5) -> (s7);
+    \draw[->,very thick] (s6) -> (s7);
+    \draw[->,very thick] (s6) -> (s7);
+    \draw[->,very thick] (s7.west) to[bend left=50] ++(-3.5,3) to[bend left=50]  (s3.west);
+    \draw[->,very thick] (s3.east) to[bend left=45] ++(3.5,-3) to[bend left=45]  (s8.east);
+    \draw[->,very thick] (s8) -> (s9);
+
+    \node[] (l2) [right= 0.5em of s1] {$\mathbf{\{d\}}$};
+    \node[] (l3) [above right= 0.5em and 0.5em of s3] {$\mathbf{\{\textbf{p-use}\}}$};
+    \node[] (l4) [above right= 0.5em and 0.5em of s4] {$\mathbf{\{\textbf{p-use}\}}$};
+    \node[] (l5) [above= 0.5em of s5] {$\mathbf{\{\textbf{c-use}, \textbf{d}\}}$};
+    \node[] (l6) [above= 0.5em of s6] {$\mathbf{\{\textbf{c-use}\}}$};
+    \node[] (l8) [below= 0.5em of s8] {$\mathbf{\{\textbf{c-use}\}}$};
+    \node[] (l9) [below= 0.5em of s9] {$\mathbf{\{\textbf{k}\}}$};
+    \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Critères de couverture basés Flot de Donnée: annotations flot de données}
+%  Illustration sur l'algorithme de \textit{pgcd} pour la variable $p$:
+  \begin{columns}
+    \column{0.5\textwidth}
+    Illustration des critères de couverture flots de données.
+    \begin{itemize}
+      \item[$\triangleright$] Toutes les définitions (AD)
+      \uncover<2->{\item[$\triangleright$] Toutes les définitions et prédicats (APU)}
+      \uncover<3->{\item[$\triangleright$] Toutes les définitions et calculs (ACU)}
+      \uncover<4->{\item[$\triangleright$] Tous les usages (AU)}
+    \end{itemize}
+    \column{0.5\textwidth}
+    \begin{tikzpicture}[transform shape, scale=0.5]
+    \node[circle, draw, fill=deepcarrotorange!50, thick, minimum width=1cm] (s1) at (0, 0)
+         {$p := x$};
+    \node[circle, draw, fill=deepcarrotorange!50, thick, minimum width=1cm] (s2) at (0, -2)
+         {$q := y$};
+    \node[circle, draw, fill=deepcarrotorange!50, thick, minimum width=1cm] (s3) at (0, -4)
+         {$p \neq q$};
+    \node[circle, draw, fill=deepcarrotorange!50, thick, minimum width=1cm] (s4) at (0, -6)
+         {$p > q$};
+    \node[shape=ellipse, draw, fill=deepcarrotorange!50, thick, minimum width=1cm] (s5) at (-2, -8)
+         {$p := p - q$};
+    \node[visible on=<1-2>,shape=ellipse, draw, fill=gray!30, thick, minimum width=1cm] (s6) at (2, -8)
+         {$q := q - p$};
+    \node[visible on=<3->,shape=ellipse, draw, fill=deepcarrotorange!50, thick, minimum width=1cm] (s6) at (2, -8)
+         {$q := q - p$};
+    \node[visible on=<1>,circle, draw, fill=gray!30, thick, minimum width=1cm] (s7) at (0, -10)
+         {$fi$};
+    \node[visible on=<2->,circle, draw, fill=deepcarrotorange!50, thick, minimum width=1cm] (s7) at (0, -10)
+         {$fi$};
+
+    \node[visible on=<1-2>,circle, draw, fill=gray!30, thick, minimum width=1cm] (s8) at (0, -12)
+         {$p$};
+    \node[visible on=<3->,circle, draw, fill=deepcarrotorange!50, thick, minimum width=1cm] (s8) at (0, -12)
+         {$p$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s9) at (-2, -12)
+         {$$};
+
+    \draw[->,very thick] (s1) -> (s2);
+    \draw[->,very thick] (s2) -> (s3);
+    \draw[->,very thick] (s3) -> (s4);
+    \draw[->,very thick] (s4) -> (s5);
+    \draw[->,very thick] (s4) -> (s6);
+    \draw[->,very thick] (s5) -> (s7);
+    \draw[->,very thick] (s6) -> (s7);
+    \draw[->,very thick] (s6) -> (s7);
+    \draw[->,very thick] (s7.west) to[bend left=50] ++(-3.5,3) to[bend left=50]  (s3.west);
+    \draw[->,very thick] (s3.east) to[bend left=45] ++(3.5,-3) to[bend left=45]  (s8.east);
+    \draw[->,very thick] (s8) -> (s9);
+
+    \node[] (l2) [right= 0.5em of s1] {$\mathbf{\{d\}}$};
+    \node[] (l3) [above right= 0.5em and 0.5em of s3] {$\mathbf{\{\textbf{p-use}\}}$};
+    \node[] (l4) [above right= 0.5em and 0.5em of s4] {$\mathbf{\{\textbf{p-use}\}}$};
+    \node[] (l5) [above= 0.5em of s5] {$\mathbf{\{\textbf{c-use}, \textbf{d}\}}$};
+    \node[] (l6) [above= 0.5em of s6] {$\mathbf{\{\textbf{c-use}\}}$};
+    \node[] (l8) [below= 0.5em of s8] {$\mathbf{\{\textbf{c-use}\}}$};
+    \node[] (l9) [below= 0.5em of s9] {$\mathbf{\{\textbf{k}\}}$};
+    \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Critères de couverture basés Flot de Donnée: annotations flot de données}
+  \begin{columns}
+    \column{0.5\textwidth}
+    Utilisation typique:
+    \begin{itemize}
+    \item Détecter l'usage des variables sans définition.
+    \item Détecter l'usage des variables après leur destruction.
+    \item Détecter la destruction ou la déclaration de variables non utilisées.
+    \item Détecter la double destruction.
+    \item \ldots
+    \end{itemize}
+    \column{0.5\textwidth}
+    \begin{tikzpicture}[transform shape, scale=0.5]
+    \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s1) at (0, 0)
+         {$p := x$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s2) at (0, -2)
+         {$q := y$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s3) at (0, -4)
+         {$p \neq q$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s4) at (0, -6)
+         {$p > q$};
+    \node[shape=ellipse, draw, fill=gray!30, thick, minimum width=1cm] (s5) at (-2, -8)
+         {$p := p - q$};
+    \node[shape=ellipse, draw, fill=gray!30, thick, minimum width=1cm] (s6) at (2, -8)
+         {$q := q - p$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s7) at (0, -10)
+         {$fi$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s8) at (0, -12)
+         {$p$};
+    \node[circle, draw, fill=gray!30, thick, minimum width=1cm] (s9) at (-2, -12)
+         {$$};
+
+    \draw[->,very thick] (s1) -> (s2);
+    \draw[->,very thick] (s2) -> (s3);
+    \draw[->,very thick] (s3) -> (s4);
+    \draw[->,very thick] (s4) -> (s5);
+    \draw[->,very thick] (s4) -> (s6);
+    \draw[->,very thick] (s5) -> (s7);
+    \draw[->,very thick] (s6) -> (s7);
+    \draw[->,very thick] (s6) -> (s7);
+    \draw[->,very thick] (s7.west) to[bend left=50] ++(-3.5,3) to[bend left=50]  (s3.west);
+    \draw[->,very thick] (s3.east) to[bend left=45] ++(3.5,-3) to[bend left=45]  (s8.east);
+    \draw[->,very thick] (s8) -> (s9);
+
+    \node[] (l2) [right= 0.5em of s1] {$\mathbf{\{d\}}$};
+    \node[] (l3) [above right= 0.5em and 0.5em of s3] {$\mathbf{\{\textbf{p-use}\}}$};
+    \node[] (l4) [above right= 0.5em and 0.5em of s4] {$\mathbf{\{\textbf{p-use}\}}$};
+    \node[] (l5) [above= 0.5em of s5] {$\mathbf{\{\textbf{c-use}, \textbf{d}\}}$};
+    \node[] (l6) [above= 0.5em of s6] {$\mathbf{\{\textbf{c-use}\}}$};
+    \node[] (l8) [below= 0.5em of s8] {$\mathbf{\{\textbf{c-use}\}}$};
+    \node[] (l9) [below= 0.5em of s9] {$\mathbf{\{\textbf{k}\}}$};
+    \end{tikzpicture}
+  \end{columns}
+\end{frame}
 
 \begin{frame}[standout]
   Des questions ?
