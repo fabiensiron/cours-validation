@@ -29,6 +29,466 @@
   \tableofcontents%[hideallsubsections]
 \end{frame}
 
+\section{Spécification Temporelle}
+
+\begin{frame}[fragile]{Spécification et Logique Temporelle: LTL}
+  \textbf{Un exemple de logique temporelle, LTL:}
+  \begin{itemize}
+    \item $p$: prédicat de la logique classique
+\visible<2->{    \item $\textbf{X}\;\nu$ (ou $\bigcirc \; \nu$): $\nu$ est vrai au prochain instant}
+\visible<3->{    \item $\textbf{F}\; \nu$ (ou $\diamondsuit \; \nu$): $\nu$ est vrai lors d'un futur instant}
+\visible<4->{    \item $\textbf{G}\; \nu$ (ou $\square \; \nu$): $\nu$ est toujours vrai}
+\visible<5>{    \item $\nu\; \textbf{U}\; w$: $\nu$ est vrai jusqu'à l'instant où $w$ devient vrai}
+  \end{itemize}
+
+  \vspace{1em}
+
+  \begin{figure}
+    \centering
+    \begin{tikzpicture}
+      \node[visible on=<1>,circle, inner sep=0, fill=teal!60, draw, minimum size=12pt] (s1) at (0, 0) {$p$};
+      \node[visible on=<2-3>,circle, inner sep=0, draw, minimum size=12pt] (s1) at (0, 0) {};
+      \node[visible on=<4->,circle, inner sep=0, fill=teal!60, draw, minimum size=12pt] (s1) at (0, 0) {$\nu$};
+
+      \node[visible on=<1>,circle, inner sep=0, draw, minimum size=12pt] (s2) at (2, 0) {};
+      \node[visible on=<2>,circle, inner sep=0, draw, fill=teal!60, minimum size=12pt] (s2) at (2, 0) {$\nu$};
+      \node[visible on=<3>,circle, inner sep=0, draw, minimum size=12pt] (s2) at (2, 0) {};
+      \node[visible on=<4-5>,circle, inner sep=0, draw, fill=teal!60, minimum size=12pt] (s2) at (2, 0) {$\nu$};
+
+      \node[visible on=<1-3>,circle, inner sep=0, draw, minimum size=12pt] (s3) at (4, 0) {};
+      \node[visible on=<4->,circle, inner sep=0, draw, fill=teal!60, minimum size=12pt] (s3) at (4, 0) {$\nu$};
+
+      \node[visible on=<1-2>, circle, inner sep=0, draw, minimum size=12pt] (s4) at (6, 0) {};
+      \node[visible on=<3-4>, circle, inner sep=0, draw, fill=teal!60, minimum size=12pt] (s4) at (6, 0) {$\nu$};
+      \node[visible on=<5>, circle, inner sep=0, draw, fill=teal!60, minimum size=12pt] (s4) at (6, 0) {$w$};
+
+      \node[visible on=<1-3>,circle, inner sep=0, draw, minimum size=12pt] (s5) at (8, 0) {};
+      \node[visible on=<4>,circle, inner sep=0, draw, fill=teal!60, minimum size=12pt] (s5) at (8, 0) {$\nu$};
+      \node[visible on=<5>,circle, inner sep=0, draw, minimum size=12pt] (s5) at (8, 0) {};
+
+      \node[visible on=<1-3>,circle, inner sep=0, draw, minimum size=12pt] (s6) at (10, 0) {};
+      \node[visible on=<4>,circle, inner sep=0, draw, fill=teal!60, minimum size=12pt] (s6) at (10, 0) {$\nu$};
+      \node[visible on=<5>,circle, inner sep=0, draw, minimum size=12pt] (s6) at (10, 0) {};
+
+      \draw[->,very thick] (s1) -> (s2);
+      \draw[->,very thick] (s2) -> (s3);
+      \draw[->,very thick] (s3) -> (s4);
+      \draw[->,very thick] (s4) -> (s5);
+      \draw[->,very thick] (s5) -> (s6);
+      \draw[->,very thick,dashed] (s6) -> +(1, 0);
+    \end{tikzpicture}
+  \end{figure}
+\end{frame}
+
+\begin{frame}[fragile]{Spécification et Logique Temporelle: illustration}
+  \textbf{Exemple de la spécification d'un ascenseur:}
+  \begin{enumerate}
+\visible<1->{    \item {\it ``L'ascenseur ne peut pas voyager la porte ouverte''}
+                \[\textbf{G}(start \implies (\lnot open\; \textbf{U}\; stopped))\]
+\visible<3->{   \[\textbf{G}(open \implies (\lnot start\; \textbf{U}\; closed))\]}
+}
+\visible<5>{    \item {\it ``L'ascenseur ramasse tous les passagers qui l'appelent''}
+         \[\textbf{G}(call[i] \implies \textbf{F} (stopped[i] \land (\lnot start \;\textbf{U}\; open)))\]
+}
+  \end{enumerate}
+
+  \vspace{1em}
+
+  \begin{figure}
+    \centering
+    \begin{tikzpicture}
+      \node[visible on=<1->,circle, inner sep=0, fill=teal!60, draw, minimum size=12pt] (s1) at (0, 0) {};
+
+      \node[visible on=<1->,circle, inner sep=0, fill=teal!60, draw, minimum size=12pt] (s2) at (2, 0) {};
+
+      \node[visible on=<{1,3,5}>,circle, inner sep=0, fill=teal!60, draw, minimum size=12pt] (s3) at (4, 0) {};
+      \node[visible on=<{2,4}>,circle, inner sep=0, draw, fill=darkred!60, minimum size=12pt] (s3) at (4, 0) {};
+
+      \node[visible on=<{1,3,5}>, circle, inner sep=0, fill=teal!60, draw, minimum size=12pt] (s4) at (6, 0) {};
+      \node[visible on=<{2,4}>, circle, inner sep=0, draw, fill=darkred!60, minimum size=12pt] (s4) at (6, 0) {};
+
+      \node[visible on=<{1,3}>,circle, inner sep=0, draw, minimum size=12pt] (s5) at (8, 0) {};
+      \node[visible on=<{2,4}>,circle, inner sep=0, draw, fill=darkred!60, minimum size=12pt] (s5) at (8, 0) {};
+      \node[visible on=<5>,circle, inner sep=0, draw, fill=teal!60, minimum size=12pt] (s5) at (8, 0) {};
+
+      \node[visible on=<{1,3}>,circle, inner sep=0, draw, minimum size=12pt] (s6) at (10, 0) {};
+      \node[visible on=<{2,4}>,circle, inner sep=0, draw, fill=darkred!60, minimum size=12pt] (s6) at (10, 0) {};
+      \node[visible on=<5>,circle, inner sep=0, draw, fill=teal!60, minimum size=12pt] (s6) at (10, 0) {};
+
+      \node[visible on=<5>,circle, inner sep=0, draw, fill=teal!60, minimum size=12pt] (s7) at (12, 0) {};
+
+      \node[visible on=<1-2>] (l1) [below=0em of s1] {\scriptsize \it start};
+      \node[visible on=<2>] (l3) [below=0em of s3] {\scriptsize \it open};
+      \node[visible on=<1-2>] (l4) [below=0em of s4] {\scriptsize \it stopped};
+
+      \node[visible on=<3-4>] (l1) [below=0em of s1] {\scriptsize \it open};
+      \node[visible on=<4>] (l3) [below=0em of s3] {\scriptsize \it start};
+      \node[visible on=<3-4>] (l4) [below=0em of s4] {\scriptsize \it closed};
+
+      \node[visible on=<5>] (l1) [below=0em of s1] {\scriptsize \it call[1]};
+      \node[visible on=<5>] (l2) [below=0em of s2] {\scriptsize \it call[2]};
+      \node[visible on=<5>] (l3) [below=0em of s3] {\scriptsize \it stop[1]};
+      \node[visible on=<5>] (l4) [below=0em of s4] {\scriptsize \it open};
+      \node[visible on=<5>] (l5) [below=0em of s5] {\scriptsize \it close};
+      \node[visible on=<5>] (l6) [below=0em of s6] {\scriptsize \it start};
+      \node[visible on=<5>] (l7) [below=0em of s7] {\scriptsize \it stop[2]};
+
+      \draw[->,very thick] (s1) -> (s2);
+      \draw[->,very thick] (s2) -> (s3);
+      \draw[->,very thick] (s3) -> (s4);
+      \draw[->,very thick] (s4) -> (s5);
+      \draw[->,very thick] (s5) -> (s6);
+      \draw[visible on=<1-4>, ->,very thick,dashed] (s6) -> +(1, 0);
+      \draw[visible on=<5->, ->,very thick,dashed] (s6) -> (s7);
+      \draw[visible on=<5->, ->,very thick,dashed] (s7) -> +(1, 0);
+    \end{tikzpicture}
+  \end{figure}
+\end{frame}
+
+\section{Modèles}
+
+\section{Vérification}
+
+\begin{frame}[fragile]{Le Model-Checking}
+  \textbf{Méthodologie:}
+  \begin{enumerate}
+    \item Construire le système de transition de l'application ;
+    \item Analyser les propriétés sur le système construit ;
+    \item Si la propriété n'est pas valide, produire un contre-exemple.
+  \end{enumerate}
+  Et le tout en luttant contre l'explosion combinatoire !
+
+  \vspace{1em}
+  Il existe deux grandes approches:
+  \begin{itemize}
+    \item \textbf{Le model-checking \alert{énumératif} (ou explicite)}: on énumère tous
+      les états du système
+    \item \textbf{Le model-checking \alert{symbolique} (ou implicite)}: on représente
+      symboliquement les états du système en se basant sur des formules logico-numériques.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Le Model-Checking: approche énumérative}
+  \begin{tikzpicture}
+    \node[visible on=<1>, circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s1) at (0, 1.8) {};%\tiny s1};
+    \node[visible on=<2->, circle, inner sep=0, fill=darkred!70, minimum size=8pt, draw] (s1) at (0, 1.8) {};%\tiny s1};
+
+    \node[visible on=<1-5>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s2) at (0.5, 2.8) {};%\tiny s2};
+    \node[visible on=<6-7>,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s2) at (0.5, 2.8) {};%\tiny s2};
+    \node[visible on=<8>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s2) at (0.5, 2.8) {};%\tiny s2};
+    \node[visible on=<9->,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s2) at (0.5, 2.8) {};%\tiny s2};
+
+    \node[visible on=<1-4>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s3) at (2, 3) {};%\tiny s3};
+    \node[visible on=<5->,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s3) at (2, 3) {};%\tiny s3};
+
+    \node[visible on=<1-4>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s4) at (2, 2) {};%\tiny s4};
+    \node[visible on=<5->,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s4) at (2, 2) {};%\tiny s4};
+
+    \node[visible on=<1-4>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s5) at (2.5, 1) {};%\tiny s5};
+    \node[visible on=<5->,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s5) at (2.5, 1) {};%\tiny s5};
+
+    \node[visible on=<1-4>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s6) at (2.5, 4.5) {};%\tiny s6};
+    \node[visible on=<5->,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s6) at (2.5, 4.5) {};%\tiny s6};
+
+    \node[visible on=<1-5>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s7) at (3, 0.5) {};%\tiny s7};
+    \node[visible on=<6-7>,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s7) at (3, 0.5) {};%\tiny s7};
+    \node[visible on=<8>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s7) at (3, 0.5) {};%\tiny s7};
+    \node[visible on=<9->,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s7) at (3, 0.5) {};%\tiny s7};
+
+    \node[visible on=<1-3>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s8) at (3, 1.8) {};%\tiny s8};
+    \node[visible on=<4->,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s8) at (3, 1.8) {};%\tiny s8};
+
+    \node[visible on=<1-3>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s9) at (3, 3.2) {};%\tiny s9};
+    \node[visible on=<4->,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s9) at (3, 3.2) {};%\tiny s9};
+
+    \node[visible on=<1-2>,circle, inner sep=0, fill=gray!20, minimum size=8pt, draw] (s10) at (3.5, 2.5) {};%\tiny s10};
+    \node[visible on=<3-8>,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s10) at (3.5, 2.5) {};%\tiny s10};
+    \node[visible on=<9->,circle, inner sep=0, fill=gray!20, minimum size=8pt, draw] (s10) at (3.5, 2.5) {};%\tiny s10};
+
+    \node[visible on=<1-4>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s11) at (4, 1) {};%\tiny s11};
+    \node[visible on=<5->,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s11) at (4, 1) {};%\tiny s11};
+
+    \node[visible on=<1-3>, circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s12) at (3.7, 3.2) {};%\tiny s12};
+    \node[visible on=<4->, circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s12) at (3.7, 3.2) {};%\tiny s12};
+
+    \node[visible on=<1>, circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s13) at (4, 4) {};%\tiny s13};
+    \node[visible on=<2->, circle, inner sep=0, fill=darkred!70, minimum size=8pt, draw] (s13) at (4, 4) {};%\tiny s13};
+
+    \node[circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s15) at (3.3, 3.8) {};%\tiny s15};
+
+    \node[visible on=<1-3>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s14) at (4.5, 2.5) {};%\tiny s14};
+    \node[visible on=<4->, circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s14) at (4.5, 2.5) {};%\tiny s14};
+
+    \node[visible on=<1-5>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s16) at (5.5, 1) {};%\tiny s16};
+    \node[visible on=<6-7>,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s16) at (5.5, 1) {};%\tiny s16};
+    \node[visible on=<8>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s16) at (5.5, 1) {};%\tiny s16};
+    \node[visible on=<9->,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s16) at (5.5, 1) {};%\tiny s16};
+
+    \node[visible on=<1-4>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s17) at (5.5, 2) {};%\tiny s17};
+    \node[visible on=<5->,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s17) at (5.5, 2) {};%\tiny s17};
+
+    \node[visible on=<1>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s18) at (4.5, 3.5) {};%\tiny s18};
+    \node[visible on=<2->,circle, inner sep=0, fill=darkred!70, minimum size=8pt, draw] (s18) at (4.5, 3.5) {};%\tiny s18};
+
+    \node[visible on=<1-5>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s19) at (5.5, 5) {};%\tiny s19};
+    \node[visible on=<6-7>,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s19) at (5.5, 5) {};%\tiny s19};
+    \node[visible on=<8>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s19) at (5.5, 5) {};%\tiny s19};
+    \node[visible on=<9->,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s19) at (5.5, 5) {};%\tiny s19};
+
+    \node[visible on=<1-4>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s20) at (6.5, 3) {};%\tiny s20};
+    \node[visible on=<5->,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s20) at (6.5, 3) {};%\tiny s20};
+
+    \node[visible on=<1-5>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s21) at (6.5, 4) {};%\tiny s21};
+    \node[visible on=<6-7>,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s21) at (6.5, 4) {};%\tiny s21};
+    \node[visible on=<8>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s21) at (6.5, 4) {};%\tiny s21};
+    \node[visible on=<9->,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s21) at (6.5, 4) {};%\tiny s21};
+
+    \node[visible on=<1-5>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s22) at (7, 2.5) {};%\tiny s22};
+    \node[visible on=<6-7>,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s22) at (7, 2.5) {};%\tiny s22};
+    \node[visible on=<8>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s22) at (7, 2.5) {};%\tiny s22};
+    \node[visible on=<9->,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s22) at (7, 2.5) {};%\tiny s22};
+
+    \node[visible on=<1-5>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s23) at (7.5, 3.5) {};%\tiny s23};
+    \node[visible on=<6-7>,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s23) at (7.5, 3.5) {};%\tiny s23};
+    \node[visible on=<8>,circle, inner sep=0, fill=darkred!70, minimum size=8pt, draw] (s23) at (7.5, 3.5) {};%\tiny s23};
+    \node[visible on=<9->,circle, inner sep=0, fill=darkred!70, minimum size=8pt, draw] (s23) at (7.5, 3.5) {};%\tiny s23};
+
+    \node[visible on=<1-6>,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s24) at (7.5, 4.5) {};%\tiny s24};
+    \node[visible on=<7>,circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (s24) at (7.5, 4.5) {};%\tiny s24};
+    \node[visible on=<8->,circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (s24) at (7.5, 4.5) {};%\tiny s24};
+
+    \draw[-stealth, thick] (s1) -> (s2);
+    \draw[-stealth, thick] (s1) -> (s4);
+    \draw[-stealth, thick] (s3) -> (s2);
+    \draw[-stealth, thick] (s8) -> (s5);
+    \draw[-stealth, thick] (s9) -> (s6);
+    \draw[-stealth, thick] (s8) -> (s4);
+    \draw[-stealth, thick] (s9) -> (s3);
+    \draw[-stealth, thick] (s2) -> (s10);
+    \draw[-stealth, thick] (s3) -> (s8);
+    \draw[-stealth, thick] (s8) -> (s9);
+    \draw[-stealth, thick] (s10) -> (s9);
+    \draw[-stealth, thick] (s10) -> (s8);
+    \draw[-stealth, thick] (s5) -> (s7);
+    \draw[-stealth, thick] (s7) -> (s11);
+    \draw[-stealth, thick] (s7) -> (s14);
+    \draw[-stealth, thick] (s8) -> (s11);
+    \draw[-stealth, thick] (s11) -> (s14);
+    \draw[visible on=<1-8>,-stealth, thick] (s10) -> (s14);
+    \draw[visible on=<9>,-stealth, very thick, color=darkred!100] (s10) -> (s14);
+    \draw[-stealth, thick] (s10) -> (s12);
+    \draw[-stealth, thick] (s14) -> (s12);
+    \draw[-stealth, thick] (s11) -> (s16);
+    \draw[-stealth, thick] (s14) -> (s17);
+    \draw[-stealth, thick] (s15) -> (s18);
+    \draw[-stealth, thick] (s15) -> (s13);
+    \draw[-stealth, thick] (s13) -> (s18);
+    \draw[-stealth, thick] (s18) -> (s12);
+    \draw[-stealth, thick] (s6) -> (s19);
+    \draw[-stealth, thick] (s16) -> (s22);
+    \draw[visible on=<1-8>,-stealth, thick] (s14) -> (s20);
+    \draw[visible on=<9>,-stealth, very thick, color=darkred!100] (s14) -> (s20);
+    \draw[-stealth, thick] (s20) -> (s21);
+    \draw[visible on=<1-8>,-stealth, thick] (s20) -> (s23);
+    \draw[visible on=<9>,-stealth, very thick, color=darkred!100] (s20) -> (s23);
+    \draw[-stealth, thick] (s20) -> (s22);
+    \draw[-stealth, thick] (s23) -> (s24);
+    \draw[-stealth, thick] (s21) -> (s24);
+    \draw[-stealth, thick] (s6) -> (s21);
+    \draw[-stealth, thick] (s19) -> (s24);
+
+    % legend
+    \node[circle, inner sep=0, fill=gray!20, minimum size=8pt, draw] (l1) at (9, 4) {};
+    \node[circle, inner sep=0, fill=orange!60, minimum size=8pt, draw] (l2) at (9, 3.5) {};
+    \node[circle, inner sep=0, fill=blue!40, minimum size=8pt, draw] (l3) at (9, 3) {};
+    \node[circle, inner sep=0, fill=darkred!70, minimum size=8pt, draw] (l4) at (9, 2.5) {};
+
+    \node[] (legend) [above right =0.5em  and -1 em of l1] {\textbf{Légende:}};
+    \node[] (legend1) [right =0.5em  of l1] {\textbf{état initial}};
+    \node[] (legend2) [right =0.5em  of l2] {\textbf{état accessible}};
+    \node[] (legend3) [right =0.5em  of l3] {\textbf{état du programme}};
+    \node[] (legend4) [right =0.5em  of l4] {\textbf{état où la propriété est fausse}};
+  \end{tikzpicture}
+
+  \visible<7>{
+  \begin{itemize}
+    \item[$\triangleright$] La propriété est vraie !
+  \end{itemize} }
+  \visible<9>{
+    \begin{itemize}
+    \item[$\triangleright$] La propriété est fausse ! Un contre-exemple est trouvé
+  \end{itemize} }
+
+\end{frame}
+
+\begin{frame}[fragile]{Le Model-Checking: approche énumérative}
+  En pratique, beaucoup plus complexe:
+  \begin{itemize}
+    \item Gérer les logiques temporelles;
+    \item Construire l'espace d'état, éventuellement le produit de processus;
+    \item Limiter le phénomène d'explosion combinatoire;
+    \item Génération du contre-exemple ;
+    \item \ldots
+  \end{itemize}
+
+  \vspace{1em}
+  Les langages synchrone-réactifs ont naturellement moins ce problème d'explosion
+  combinatoire. On préferera aussi l'utilisation de techniques symboliques, plus efficaces.
+\end{frame}
+
+\begin{frame}[fragile]{Le Model-Checking: approche symbolique}
+  On s'intéresse dans ce cours au model-checking SMT (il existe d'autres techniques symboliques).
+
+  \vspace{1em}
+  %% On peut dérouler un système dans le temps jusqu'à une borne $k$:
+  %% \[
+  %% P(0) \land P(1) \land \ldots \land P(k)
+  %% \]
+  %% mais ce n'est pas suffisant pour prouver une propriété pour n'importe quel instant\ldots
+
+  Considérons les formules logiques suivantes:
+  \begin{itemize}
+  \item $\Delta_f(i)$ correspondant à un noeud \textsc{Lustre} $f$ à l'instant
+  $i$.
+  \item et $P(i)$, correspondant à une propriété $P$ à l'instant $i$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Le Model-Checking: approche symbolique}   \metroset{block=fill}
+  \begin{block}{Définition: model-checking borné}
+    Pour un instant maximal $k$, la propriété $P$ est vraie sur $f$ pour tous les instant $i \leq k$ si:
+    \[\Delta_f(0) \land \Delta_f(1) \land \ldots \land \Delta_f(k) \models P(0) \land P(1) \land \ldots \land P(k) \]
+  \end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Le Model-Checking: approche symbolique}   \metroset{block=fill}
+  Le model-checking borné est cependant assez limité:
+  \begin{itemize}
+    \item Le temps de vérification augmente exponentiellement vis-à-vis de $k$
+    \item Il n'y a aucune garantie pour les instants supérieurs à $k$
+  \end{itemize}
+
+  \vspace{1em}
+  \begin{itemize}
+  \item[$\triangleright$] Une solution potentielle est d'utiliser une induction.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Le Model-Checking: approche symbolique}   \metroset{block=fill}
+  \begin{block}{Définition: model-checking par 1-induction}
+    La propriété $P$ est vraie sur $f$ pour tout instant si:
+    \[\Delta_f(0) \models P(0) \tag{\textit{Base}} \]
+    \[\Delta_f(n) \land \Delta_f(n + 1) \land P(n) \models P(n + 1) \tag{\textit{Induction}} \]
+  \end{block}
+
+  \vspace{1em}
+  %\textbf{Problème:}
+  \begin{itemize}
+    \item[$\triangleright$] Si la propriété n'est pas inductive, la vérification ne sera pas possible.
+    \item[$\triangleright$] En pratique, on essaie de prouver une propriété inductive $I$ tel que
+      $I \implies P$, $I$ est alors un \textbf{invariant inductif}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Le Model-Checking: approche symbolique}   \metroset{block=fill}
+  \begin{block}{Définition: model-checking par 1-induction avec invariant inductif}
+    La propriété $P$ est vraie sur $f$ pour tout instant si:
+    \[\Delta_f(0) \models I(0) \tag{\textit{Base}} \]
+    \[\Delta_f(n) \land \Delta_f(n + 1) \land I(n) \models I(n + 1) \tag{\textit{Induction}} \]
+    \[I(n) \models P(n)  \tag{\textit{Invariant}} \]
+  \end{block}
+
+  \vspace{1em}
+  \begin{itemize}
+  \item[$\triangleright$] Trouver $I$ n'est pas toujours facile, une autre manière de rendre
+    l'induction moins stricte est de dérouler l'induction sur $k$ instants, c'est la \textbf{k-induction}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Le Model-Checking: approche symbolique}   \metroset{block=fill}
+  \begin{block}{Définition: model-checking par k-induction}
+    La propriété $P$ est vraie sur $f$ pour tout instant si:
+    \[\Delta_f(0) \land \ldots \land \Delta_f(k - 1) \models P(0) \land \ldots \land P(k - 1) \tag{\textit{Base}} \]
+    \[\Delta_f(n) \land \ldots \land \Delta_f(n + k) \land
+       P(n) \land \ldots \land P(n + k - 1) \models P(n + k) \tag{\textit{Induction}} \]
+  \end{block}
+
+  \vspace{1em}
+  \begin{itemize}
+  \item[$\triangleright$] En pratique, les propriétés ne sont pas toujours non plus k-inductives. Il
+    faut donc jouer avec les différentes techniques, incluant la génération d'invariants inductifs,
+    manuels ou automatiques.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Le Model-Checking: approche symbolique}   \metroset{block=fill}
+  \textbf{Illustration:}
+  \begin{minted}[frame=lines,
+      framesep=2mm,
+      baselinestretch=1.2,
+      bgcolor=gray!20,
+      mathescape,
+      fontsize=\footnotesize,
+      linenos]{c}
+node ex001 (tick : bool) returns (ok : bool);
+var n1, n2 : int;
+let
+  n1 = 0 -> (pre n1 + 1);
+  n2 = 1 -> (pre n2 + 1);
+  ok = (n1 + 1) = n2;
+tel
+  \end{minted}
+  \[\Delta_{ex001}(0) = n1_0 = 0 \land n2_0 = 1 \land ok_0 = ((n1_0 + 1) = n2_0) \]
+  \[\Delta_{ex001}(n)_{n > 0} =
+  \begin{cases}
+    n1_n = n1_{n - 1} + 1 \\
+    n2_n = n2_{n - 1} + 1 \\
+    ok_n = ((n1_n + 1) = n2_n)
+  \end{cases}\]
+\end{frame}
+
+\begin{frame}[fragile]{Le Model-Checking: approche symbolique}   \metroset{block=fill}
+  \textbf{Illustration de la preuve:}
+  \[
+  \frac{n1_0 = 0 \quad n2_0 = 1 \quad ok_0 = ((n1_0 + 1) = n2_0) = (1 = 1)}
+       {ok_0}
+  \tag{\it Base}\]
+
+  \pause
+  \[
+    \frac{\begin{gathered}n1_n = n1_{n - 1} + 1 \quad n2_n = n2_{n - 1} + 1 \quad ok_n = ((n1_n + 1) = n2_n) \\
+          n1_{n + 1} = n2_n + 1 \quad n2_{n + 1} = n2_n + 1 \quad ok_{n + 1} = ((n1_{n + 1} + 1) = n2_{n + 1}) \\
+          ok_{n + 1} = ((n1_n + 2) = n2_n + 1) = ok_n
+          \quad ok_n 
+      \end{gathered}
+    }
+    {ok_{n + 1}}
+    \tag{\it Induction}
+  \]
+\end{frame}
+
+\begin{frame}[fragile]{Le Model-Checking: Kind2}   \metroset{block=fill}
+  \textbf{Présentation de Kind2:}
+  \begin{columns}
+    \column{0.5\textwidth}
+    \begin{itemize}
+      \item Model-checker symbolique SMT dédié aux langages
+        synchrones.
+      \item Deux techniques principales:
+        \begin{enumerate}
+          \item k-induction
+          \item Génération d'invariants
+        \end{enumerate}
+      \item Deux types d'annotations supplémentaires:
+        \begin{itemize}
+          \item \verb|assert H| énonce une hypothèse pour la vérification
+          \item \verb|check P| énonce une propriété à vérifier
+        \end{itemize}
+      \item Outil open-source
+    \end{itemize}
+    \column{0.5\textwidth}
+  \end{columns}
+\end{frame}
 
 \begin{frame}[standout]
   Des questions ?
