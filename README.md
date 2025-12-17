@@ -8,7 +8,6 @@ This course introduces techniques and tools for validating software. Topics incl
 
 - Software testing
 - Black-box vs white-box testing
-- Test generation
 - Static analysis
 - Formal methods and model checking
 - Fuzzing
@@ -24,7 +23,7 @@ software-validation-lecture/
 
 ## 🚀 Build the slides
 
-To use the materials, just go to the right directory and type `make`.
+To use the materials, just go to the some directory and type `make`.
 
 ## 📖 License
 

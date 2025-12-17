@@ -71,8 +71,8 @@ Vous pouvez implémenter chacun des exercices dans le langage de votre choix, en
 il faut bien expliquer dans le README la procédure pour compiler et lancer le fuzzing.
 
 \section*{Exercice A : Fuzzing par génération de code Lustre}
-L'objectif de cet exercice est de générer aléatoirement un ensemble d'équation dataflow
-puis éventuellement du \textsc{Lustre} correct pour tester les compilateurs.
+L'objectif de cet exercice est de générer aléatoirement un ensemble d'équations dataflow,
+puis du \textsc{Lustre} correct pour tester les compilateurs.
 
 \vspace{1em}
 Voici un extrait de la grammaire du langage:
@@ -122,9 +122,9 @@ implémentation de malloc. Cet exercice se fera via des requêtes générées pa
 Il faudra donc installer \textsf{american fuzzy lop}.
 
 \vspace{1em}
-L'idée est d'utiliser AFL pour générer une seed ainsi qu'une séquence de requête
+L'idée est d'utiliser AFL pour générer une seed ainsi qu'une séquence de requêtes
 (par exemple \verb|1234MFRMFR|, avec \verb|M = malloc|, \verb|F = free| et \verb|R = realloc|).
-Le programme à implémenter doit interpéter la séquence et effectuer les appels
+Le programme à implémenter doit interpréter la séquence et effectuer les appels
 correspondants avec des paramètres aléatoires.
 
 \vspace{1em}
@@ -138,7 +138,7 @@ Pour lancer le fuzzing, vous devez utiliser la commande suivante:
 \begin{lstlisting}[basicstyle=\ttfamily\small, language=Bash]
 > afl-fuzz -i afl_in -o afl_out ./malloc_fuzzer
 \end{lstlisting}
-with the \verb|LD_LIBRARY_PATH| correctly set to the custom malloc implementation.
+avec \verb|LD_LIBRARY_PATH| correctement configuré pour utiliser votre malloc.
 
 Il est possible de contraindre un peu plus le langage d'entrée en utilisant un dictionnaire,
 en voici un exemple:
@@ -157,12 +157,12 @@ en voici un exemple:
 Il peut être passé à \verb|afl-fuzz| en utilisant l'option \verb|-x mydict.dict|.
 
 \vspace{1em}
-Il est maintenant possible de rajouter plein de vérification (sous forme d'assertions):
+Il est maintenant possible de rajouter plein de vérifications (sous forme d'assertions):
 \begin{itemize}
   \item Garder une table des pointeurs valides, et ne libérer que les pointeurs alloués.
   \item Garder une table des zones mémoires allouées et vérifier qu'il n'y a jamais
     de recouvrement.
-  \item Il est raisonnable dans notre cas de supposer qu'aucun des appels échoue.
+  \item Il est raisonnable dans notre cas de supposer qu'aucun des appels n'échoue.
   \item On peut aussi vérifier l'alignement.
   \item On peut aussi vérifier l'intégrité des données.
 \end{itemize}

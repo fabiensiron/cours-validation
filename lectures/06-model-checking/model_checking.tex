@@ -16,7 +16,7 @@
 % \date{\today}
 \date{}
 \author{\textbf{Fabien Siron}}
-\institute{EPITA, CEA List, Laboratoire de Sécurité et Sûreté des Logiciels (LSL) \\
+\institute{EPITA, CEA List \\
            \texttt{fabien.siron@epita.fr}}
 \titlegraphic{\includegraphics[height=1.5cm]{list.png}\includegraphics[height=1.2cm]{Epita.png}}
 
@@ -29,7 +29,139 @@
   \tableofcontents%[hideallsubsections]
 \end{frame}
 
+\begin{frame}[fragile]{Analyse Statique et Méthodes Formelles}
+  \begin{enumerate}
+    \item {\bf Vérification Déductive: } consiste à donner une représentation logique
+      d'un programme sous forme de pré et postconditions afin de réduire la vérification
+      à des preuves élémentaires.
+      \begin{itemize}
+        \item[$\triangleright$] Déjà discuté lors du cours d'analyse statique, couvert par \textsc{Frama-C/WP}
+      \end{itemize} \pause
+    \item {\bf Interprétation Abstraite: } théorie basée sur l'abstraction de modèles
+      vis-à-vis des états accessibles du système.
+      \begin{itemize}
+        \item[$\triangleright$] Déjà discuté lors du cours d'analyse statique, couvert par \textsc{Frama-C/EVA}
+      \end{itemize} \pause
+    \item {\bf Model-Checking: } vérification automatique d'un modèle de manière exhaustive.
+      \begin{itemize}
+        \item[$\triangleright$] Sujet du jour, avec un accent sur l'application aux systèmes embarqués réactifs.
+      \end{itemize}
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{Analyse Statique et Méthodes Formelles}
+  \begin{figure}
+    \centering
+    \includegraphics[scale=0.25]{img/xleroy.png}
+  \end{figure}
+  \footfullcite{leroy2018}
+\end{frame}
+
+\begin{frame}[fragile]{Analyse Statique et Méthode Formelles: Model-Checking}
+  \vspace{-2em}
+  \begin{figure}
+    \centering
+    \begin{tikzpicture}
+      \node[rectangle,thick,draw=black,text centered,align=center,%
+        text width=8cm, minimum height=12em,fill=blue!10] (main) at (0, 0) {};
+      \node[mrect, fill=blue!40] (verif) [below= -5em of main] {$\mathbf{M \models \Phi}$};
+
+      \node[] (label) [above= -2em of main] {Model-Checker};
+      \node[] (labelspec) [above left= 1em and -6em of main, anchor=south] {\bf Spécification: $\Phi$};
+      \node[] (labelmodel) [above right= 1em and -6em of main, anchor=south] {\bf Modèle: $M$};
+
+      \coordinate [left=1em of verif.north] (verifspec) ;
+      \coordinate [right=1em of verif.north] (verifmodel) ;
+      \draw[->, ultra thick] (labelspec) -- ++(0, -6em) -| (verifspec);
+      \draw[->, ultra thick] (labelmodel) -- ++(0, -6em) -| (verifmodel);
+
+      \node[align=center] (labelverif) [below left=1em and -6em of main, anchor=north]
+           {\bf Vérifié ! { \color{green!50!black} \faCheckCircle} };
+      \node[align=center] (labelnoverif) [below right=1em and -6em of main, anchor=north]
+           {\bf Non vérifié ! {\color{red!70!black} \faTimesCircle}\\ $\triangleright$ Contre-exemple};
+      \draw[->, ultra thick] (verif.west) -| (labelverif);
+      \draw[->, ultra thick] (verif.east) -| (labelnoverif);
+
+      \draw[visible on=<2->,<-, very thick] (labelspec.west) -- ++(-6em,3em) node[align=center,anchor=east]
+           {{\bf Sujet 1} \\ Spécification};
+      \draw[visible on=<3->,<-, very thick] (labelmodel.east) -- ++(6em,3em) node[align=center,anchor=west]
+           {{\bf Sujet 2} \\ Modèle};
+      \draw[visible on=<4->,<-, very thick] (-1.5, -0.5) -- ++(-12em,3em) node[align=center,anchor=east]
+           {{\bf Sujet 3} \\ Vérification};
+    \end{tikzpicture}
+  \end{figure}
+\end{frame}
+
 \section{Spécification Temporelle}
+
+\begin{frame}[fragile]{Spécification et Logique Temporelle}
+  Une \alert{\bf spécification} est composée d’un ensemble d’exigences (aussi
+  appelées propriétés du système) qui décrit ce que le programme doit
+  faire (mais pas comment!).
+
+  \vspace{1em}
+  Plusieurs natures de propriétés:
+  \begin{itemize}
+  \item Propriété de \textbf{sécurité} (\textbf{``safety''}) : {\it nothing bad happens}
+  \item Propriété de \textbf{vivacité} (\textbf{``liveness''}) : {\it something good eventually happens}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Spécification et Logique Temporelle: exemple}  \metroset{block=fill}
+  \begin{block}{Exemple de propriété (Safety)}
+  \textit{L'ascenseur ne peut pas voyager la porte ouverte}
+  \end{block}
+
+  \vspace{1em}
+  \textbf{Conditions initiales:}
+  \begin{itemize}
+  \item[$\triangleright$] L'ascenseur est initialement arrêté, portes ouvertes
+  \end{itemize}
+
+  \vspace{1em}
+  \textbf{Intuition de la vérification:}
+  \begin{enumerate}
+  \item L’ouverture n’arrive jamais entre un démarrage et un arrêt de l’ascenseur ;
+  \item Le démarrage n’arrive jamais entre une ouverture et une fermeture de portes de
+  l’ascenseur.
+  \end{enumerate}
+\end{frame}
+
+
+\begin{frame}[fragile]{Spécification et Logique Temporelle: exemple}  \metroset{block=fill}
+  \begin{block}{Exemple de propriété (Liveness)}
+    \textit{L’ascenseur ramasse tous les passagers qui l’appellent}
+  \end{block}
+
+  \vspace{1em}
+  \textbf{Conditions initiales:}
+  \begin{itemize}
+  \item[$\triangleright$] Quand l’ascenseur monte (resp. descend), il passe par tous les étages avant de
+    s'arrêter.
+  \end{itemize}
+
+  \vspace{1em}
+  \textbf{Intuition de la vérification:}
+  \begin{enumerate}
+  \item Pour tout appel à l’étage $i$, l’ascenseur finit par s’arrêter à cet étage, à ouvrir ses
+    portes, puis à repartir.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{Spécification et Logique Temporelle}  \metroset{block=fill}
+  \textbf{Constat:}
+  \begin{aquote}{L. Lamport}
+    A system specification consists of a lot of elementary mathematics
+    glued together with a tiny bit of temporal logic.
+  \end{aquote}
+
+  \vspace{1em}
+  \textbf{Idée Principale:}
+  \begin{itemize}
+  \item[$\triangleright$] Étendre la logique avec du temps !
+  \end{itemize}
+
+\end{frame}
 
 \begin{frame}[fragile]{Spécification et Logique Temporelle: LTL}
   \textbf{Un exemple de logique temporelle, LTL:}
@@ -87,7 +219,7 @@
                 \[\textbf{G}(start \implies (\lnot open\; \textbf{U}\; stopped))\]
 \visible<3->{   \[\textbf{G}(open \implies (\lnot start\; \textbf{U}\; closed))\]}
 }
-\visible<5>{    \item {\it ``L'ascenseur ramasse tous les passagers qui l'appelent''}
+\visible<5>{    \item {\it ``L'ascenseur ramasse tous les passagers qui l'appellent''}
          \[\textbf{G}(call[i] \implies \textbf{F} (stopped[i] \land (\lnot start \;\textbf{U}\; open)))\]
 }
   \end{enumerate}
@@ -145,7 +277,332 @@
   \end{figure}
 \end{frame}
 
+\begin{frame}[fragile]{Spécification et Logique Temporelle: illustration}
+  \vspace{1em}
+  \begin{columns}
+    \column{0.5\textwidth}
+    \textbf{Prenons l'exemple d'une machine à café, on a:}
+    \begin{itemize}
+    \item le paiement;
+    \item le choix de la boisson;
+    \item et la production de la boisson.
+    \end{itemize}
+
+    \column{0.25\textwidth}
+    \begin{tikzpicture}
+      \node[circle, inner sep=0, fill=purple!60, draw, minimum size=15pt] (s1) at (0, 0) {\scriptsize init};
+      \node[circle, inner sep=0, fill=purple!60, draw, minimum size=15pt] (s2) at (0, -1) {\scriptsize \$};
+      \node[circle, inner sep=0, fill=purple!60, draw, minimum size=15pt] (s3a) at (-1, -2) {\scriptsize  choix};
+      \node[circle, inner sep=0, fill=purple!60, draw, minimum size=15pt] (s3b) at (1, -2) {\scriptsize  choix};
+      \node[circle, inner sep=0, fill=purple!60, draw, minimum size=15pt] (s4) at (-1, -3) {\scriptsize  café};
+      \node[circle, inner sep=0, fill=purple!60, draw, minimum size=15pt] (s5) at (1, -3) {\scriptsize  thé};
+
+      \draw[->,very thick] (s1) -> (s2);
+      \draw[->,very thick] (s2) -> (s3a);
+      \draw[->,very thick] (s2) -> (s3b);
+      \draw[->,very thick] (s3a) -> (s4);
+      \draw[->,very thick] (s3b) -> (s5);
+
+      \draw[->,very thick] (s5) edge [bend right=60] (s1);
+      \draw[->,very thick] (s4) edge [bend left=60] (s1);
+    \end{tikzpicture}
+
+    \column{0.25\textwidth}
+
+    \begin{tikzpicture}
+      \node[circle, inner sep=0, fill=purple!60, draw, minimum size=15pt] (s1) at (0, 0) {\scriptsize init};
+      \node[circle, inner sep=0, fill=purple!60, draw, minimum size=15pt] (s2) at (0, -1) {\scriptsize \$};
+      \node[circle, inner sep=0, fill=purple!60, draw, minimum size=15pt] (s3) at (0, -2) {\scriptsize  choix};
+      \node[circle, inner sep=0, fill=purple!60, draw, minimum size=15pt] (s4) at (-1, -3) {\scriptsize  café};
+      \node[circle, inner sep=0, fill=purple!60, draw, minimum size=15pt] (s5) at (1, -3) {\scriptsize  thé};
+
+      \draw[->,very thick] (s1) -> (s2);
+      \draw[->,very thick] (s2) -> (s3);
+      \draw[->,very thick] (s3) -> (s4);
+      \draw[->,very thick] (s3) -> (s5);
+
+      \draw[->,very thick] (s5) edge [bend right=40] (s1);
+      \draw[->,very thick] (s4) edge [bend left=40] (s1);
+
+    \end{tikzpicture}
+  \end{columns}
+
+  \vspace{1em}
+  Ces deux modèles sont malheureusement indiscernables en LTL, il faut une logique
+  qui considère l'arborescence temporelle:
+
+  \begin{figure}
+    \centering
+  \begin{tikzpicture}
+    \node[circle, inner sep=0, fill=teal!60, draw, minimum size=12pt] (sa1) at (0, 0) {};
+    \node[circle, inner sep=0, fill=teal!60, draw, minimum size=12pt] (sa2) at (2, 0) {};
+    \node[circle, inner sep=0, fill=teal!60, draw, minimum size=12pt] (sa3) at (4, 0) {};
+    \node[circle, inner sep=0, fill=teal!60, draw, minimum size=12pt] (sa4) at (6, 0) {};
+
+    \node[circle, inner sep=0, fill=teal!60, draw, minimum size=12pt] (sb1) at (0, -1) {};
+    \node[circle, inner sep=0, fill=teal!60, draw, minimum size=12pt] (sb2) at (2, -1) {};
+    \node[circle, inner sep=0, fill=teal!60, draw, minimum size=12pt] (sb3) at (4, -1) {};
+    \node[circle, inner sep=0, fill=teal!60, draw, minimum size=12pt] (sb4) at (6, -1) {};
+
+    \draw[->,very thick] (sa1) -> (sa2);
+    \draw[->,very thick] (sa2) -> (sa3);
+    \draw[->,very thick] (sa3) -> (sa4);
+    \draw[->,very thick] (sa4) -- ++(2, 0);
+
+    \draw[->,very thick] (sb1) -> (sb2);
+    \draw[->,very thick] (sb2) -> (sb3);
+    \draw[->,very thick] (sb3) -> (sb4);
+    \draw[->,very thick] (sb4) -- ++(2, 0);
+
+    \node[] (la1) [below=0.2em of sa1] {\scriptsize init};
+    \node[] (la2) [below=0.2em of sa2] {\scriptsize \$};
+    \node[] (la3) [below=0.2em of sa3] {\scriptsize choix};
+    \node[] (la4) [below=0.2em of sa4] {\scriptsize thé};
+
+    \node[] (lb1) [below=0.2em of sb1] {\scriptsize init};
+    \node[] (lb2) [below=0.2em of sb2] {\scriptsize \$};
+    \node[] (lb3) [below=0.2em of sb3] {\scriptsize choix};
+    \node[] (lb4) [below=0.2em of sb4] {\scriptsize café};
+
+  \end{tikzpicture}
+  \end{figure}
+\end{frame}
+
 \section{Modèles}
+
+\begin{frame}[fragile]{Système de Transitions et Programmes}
+  \textbf{Beaucoup de modèles différents, généralement :}
+  \begin{itemize}
+  \item Structure de Kripke ;
+  \item Systèmes de transitions ;
+  \item Automates ;
+  \item Algèbres de processus (e.g. CCS de Milner) ;
+  \item Langages synchrones ;
+  \item Langages Impératifs via des graphes de programme.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Système de Transitions et Programmes}   \metroset{block=fill}
+  \begin{block}{Définition: Graphes de Programmes} 
+    Un graphe de programme est un CFG annoté où:
+    \begin{itemize}
+      \item On ajoute un environnement $E$ modélisant les variables et leur valeur
+      \item Les transitions portent des conditions d’évaluation sur $E$
+      \item Les transitions portent des règles de mise à jour de $E$
+    \end{itemize}
+  \end{block}
+
+  \begin{itemize}
+  \item[$\triangleright$] Vu autrement, il s'agit d'un CFG interprétable.
+  \item[$\triangleright$] Les graphes de programmes sont typiquement transposables
+    vers des {\it Systèmes de Transitions Labellisées} si les types sont finis.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Système de Transitions et Programmes}
+  \begin{columns}
+    \column{0.5\textwidth}
+  Les langages synchrones sont aussi un choix naturel pour un système
+  facilement vérifiable, illustration avec Lustre:
+  \begin{itemize}
+    \item $y = x$: pour tout instant $n$, $y_n = x_n$
+    \item $y = x -> z$: $y$ vaut $x$ au premier instant
+      puis $z$ sur les autres
+    \item $y = \textsf{pre}\;z$: pour tout instant n $y_n = x_{n - 1}$
+  \end{itemize}
+  \column{0.5\textwidth}
+  \begin{minted}[frame=lines,
+      framesep=2mm,
+      baselinestretch=1.2,
+      bgcolor=gray!20,
+      fontsize=\footnotesize,
+      linenos]{c}
+node incr (tick : bool) returns (cpt : bool);
+let
+  cpt = (0 -> pre cpt) + if tick then 1 else 0;
+tel
+  \end{minted}
+
+  \end{columns}
+\pause
+\vspace{2em}
+\begin{figure}
+  \centering
+  \begin{tabular}{l||l|l|l|l|l}
+    Tick & \verb|false| & \verb|true| & \verb|true| & \verb|false| & \verb|true| \\ \hline
+    $cpt$ & 0 & 1 & 2 & 2 & 3 \\
+    $0 \rightarrow pre cpt$ & 0 & 0 & 1 & 2 & 2 \\
+  \end{tabular}
+\end{figure}
+\end{frame}
+
+\begin{frame}[fragile]{Système de Transitions et Programmes   \footfullcite{siron25}}
+  \vspace{1em}
+  \begin{columns}
+    \column{0.5\textwidth}
+  \textbf{Mais il est aussi possible de traduire un sous-ensemble
+  du \textsc{C} en \textsc{Lustre} pour de la vérification !}
+  \begin{enumerate}
+    \item On peut utiliser la sémantique
+      du programme produit par \textsc{Frama-C/WP}
+    \item On peut simplifier les équations,
+      et surtout, les intéractions mémoire par interprétation
+      abstraite en utilisant \textsc{Frama-C/EVA}
+  \end{enumerate}
+
+  \vspace{1em}
+
+  \begin{itemize}
+    \item[$\triangleright$] Cette approche est en cours d'implémentation dans
+      un plugin appelé \textsc{Frama-C/Synchrone}.
+  \end{itemize}
+
+  \column{0.5\textwidth}
+  \vspace{-1em}
+  \begin{minted}[frame=lines,
+      framesep=2mm,
+      baselinestretch=1.2,
+      bgcolor=gray!20,
+      fontsize=\footnotesize,
+      linenos]{c}
+void cycle (void) {
+  if (reset) count = 0;
+  else sum(&count, x);
+  y = count;
+}
+  \end{minted}
+
+  \vspace{-3em}
+
+  \begin{minted}[frame=lines,
+      framesep=2mm,
+      baselinestretch=1.2,
+      bgcolor=gray!20,
+      fontsize=\footnotesize,
+      linenos]{c}
+node cycle(x, reset : int) returns (y1 : int)
+{
+  i_9 = 0 -> pre(i_1) ;
+  if reset <> 0 then {
+    i_1 = 0 ;
+  } else {
+    i_1 = sum_1(x, i_9) ;
+  }
+  y1 = i_1 ;
+}
+  \end{minted}
+  \end{columns}
+  \vspace{0.1em}
+\end{frame}
+
+\begin{frame}[fragile]{Observateurs Synchrones}
+  \textbf{Les propriétés de safety peuvent être représentées par des automates
+  réguliers.}
+  \begin{itemize}
+  \item On peut représenter ces propriétés directement dans un formalisme
+  suffisamment expressif (e.g., Lustre)
+  \item Ces propriétés sont ensuite placées en parallèle du système (de manière
+  synchrone).
+  \item Les propriétés ne peuvent qu’{\bf observer} les entrées/sorties du système.
+  \item Elles génèrent une sortie {\bf OK} ou {\bf BUG} si la propriété est valide jusqu’alors.
+  \item Il suffit alors de vérifier que {\bf not OK} ou {\bf BUG} est inatteignable
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Observateurs Synchrones}
+  \begin{figure}
+    \centering
+  \begin{tikzpicture}
+    \node[rectangle,thick,draw=black,text centered,align=center,%
+      text width=5cm, minimum height=8em,fill=blue!20] (main) at (0, 0) {\bf Système Réactif};
+    \node[rectangle,thick,draw=black,text centered,align=center,%
+      text width=2.5cm, minimum height=4em,fill=orange!20] (obs) [below right=2em and -1em of main] {\bf Observateur};
+
+    \coordinate [above=2em of main.west] (in1);
+    \coordinate [above=1em of main.west] (in2);
+    \coordinate [below=2em of main.west] (in3);
+
+    \draw[<-,ultra thick] (in1) -- ++(-2, 0);
+    \draw[<-,ultra thick] (in2) -- ++(-2, 0);
+    \draw[<-,ultra thick] (in3) -- ++(-2, 0);
+
+    \node[] (l1) [left=6em of main.west, anchor=east] {\bf Entrées};
+    \node[] (l1dots) [below left=0em and 3em of main.west, anchor=east] {\bf \ldots};
+
+    \coordinate [above=2em of main.east] (out1);
+    \coordinate [above=1em of main.east] (out2);
+    \coordinate [below=2em of main.east] (out3);
+
+    \node[] (l2) [right=6em of main.east, anchor=west] {\bf Sorties};
+    \node[] (l2dots) [below right=0em and 3em of main.east, anchor=west] {\bf \ldots};
+
+    \draw[->,ultra thick] (out1) -- ++(2, 0);
+    \draw[->,ultra thick] (out2) -- ++(2, 0);
+    \draw[->,ultra thick] (out3) -- ++(2, 0);
+
+    \coordinate [above=1.4em of obs.west] (obsin1);
+    \coordinate [above=0.7em of obs.west] (obsin2);
+    \coordinate [below=1.4em of obs.west] (obsin3);
+
+    \draw[->,ultra thick] (in1) -- ++(-1.1, 0) |- (obsin1);
+    \draw[->,ultra thick] (in2) -- ++(-0.8, 0) |- (obsin2);
+    \draw[->,ultra thick] (in3) -- ++(-0.5, 0) |- (obsin3);
+
+    \coordinate [left=2.3em of obs.north] (obsin4);
+    \coordinate [left=1.6em of obs.north] (obsin5);
+    \coordinate [right=0.6em of obs.north] (obsin6);
+
+    \draw[->,ultra thick] (out1) -| (obsin4);
+    \draw[->,ultra thick] (out2) -| (obsin5);
+    \draw[->,ultra thick] (out3) -| (obsin6);
+
+    \node[] (l3dots) [below left=0em and 3em of obs.west, anchor=west] {\bf \ldots};
+    \node[] (l4dots) [above right=0.5em and -0.5em of obs.north, anchor=south] {\bf \ldots};
+
+    \draw[->,ultra thick] (obs.east) -- ++(1, 0) node[anchor=west]
+         {{\bf \color{green!40!black}OK} ou {\bf \color{red!60!black} BUG}};
+  \end{tikzpicture}
+  \end{figure}
+\end{frame}
+
+\begin{frame}[fragile]{Observateurs Synchrones: illustration}
+  \begin{columns}
+    \column{0.5\textwidth}
+  \begin{minted}[frame=lines,
+      framesep=2mm,
+      baselinestretch=1.2,
+      bgcolor=gray!20,
+      fontsize=\footnotesize,
+      linenos]{c}
+node incr (tick : bool) returns (cpt : int);
+let
+  cpt = (0 -> pre cpt) + if tick then 1 else 0;
+tel
+
+node obs (cpt : bool) returns (ok : bool);
+let
+  ok = true -> (pre cpt) <= cpt;
+tel
+
+node main (tick : bool) returns (ok : bool);
+var cpt : int;
+let
+  cpt = incr(tick);
+  ok = obs(cpt);
+tel
+  \end{minted}
+  \column{0.5\textwidth}
+  \begin{figure}
+    \centering
+    \begin{tabular}{l||l|l|l|l|l}
+      Tick & \verb|false| & \verb|true| & \verb|true| & \verb|false| & \verb|true| \\ \hline
+      $cpt$ & 0 & 1 & 2 & 2 & 3 \\
+      $ok$ & \verb|true| & \verb|true| & \verb|true| & \verb|true| & \verb|true| \\
+    \end{tabular}
+  \end{figure}
+
+  \end{columns}
+\end{frame}
 
 \section{Vérification}
 
@@ -333,7 +790,7 @@
 
   \vspace{1em}
   Les langages synchrone-réactifs ont naturellement moins ce problème d'explosion
-  combinatoire. On préferera aussi l'utilisation de techniques symboliques, plus efficaces.
+  combinatoire. On préférera aussi l'utilisation de techniques symboliques, plus efficaces.
 \end{frame}
 
 \begin{frame}[fragile]{Le Model-Checking: approche symbolique}
@@ -356,7 +813,7 @@
 
 \begin{frame}[fragile]{Le Model-Checking: approche symbolique}   \metroset{block=fill}
   \begin{block}{Définition: model-checking borné}
-    Pour un instant maximal $k$, la propriété $P$ est vraie sur $f$ pour tous les instant $i \leq k$ si:
+    Pour un instant maximal $k$, la propriété $P$ est vraie sur $f$ pour tous les instants $i \leq k$ si:
     \[\Delta_f(0) \land \Delta_f(1) \land \ldots \land \Delta_f(k) \models P(0) \land P(1) \land \ldots \land P(k) \]
   \end{block}
 \end{frame}
@@ -487,6 +944,14 @@ tel
       \item Outil open-source
     \end{itemize}
     \column{0.5\textwidth}
+    \begin{figure}
+      \centering
+    \includegraphics[scale=0.07]{img/kind2}
+    \end{figure}
+    \begin{figure}
+      \centering
+    \includegraphics[scale=0.15]{img/kind2_log}
+    \end{figure}
   \end{columns}
 \end{frame}
 

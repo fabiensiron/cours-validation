@@ -100,24 +100,16 @@ Ces commandes peuvent utiliser des outils fournis par \verb+FFmpeg+, ou être in
     \item \textbf{Tests fonctionnels.} Proposer au moins un test pour chacun des objectifs :
     \begin{enumerate}
         \item La conversion vidéo.
-        %\verb+ffmpeg -i output.mp4 output.avi+
         \item L'extraction audio.
-        %\verb+ffmpeg -i output.mp4 -vn output.mp3+
         \item Le redimensionnement vidéo.
-        %\verb+ffmpeg -i output.mp4 -vf scale=640:360 scale.mp4+
     \end{enumerate}
-    %Valider le comportement avec l'utilitaire \verb+ffprobe+.
     \item \textbf{Tests de robustesse.} Proposer au moins un test 
     pour chacun des objectifs :
     \begin{enumerate}
         \item Un fichier d'entrée corrompu.
-        %\verb+ffmpeg -i broken.mp4 out.mp4+
         \item Un fichier d'entrée inexistant.
-        %\verb+ffmpeg -i nofile.mp4 out.mp4+
         \item Un paramètre de filtrage invalide.
-        %\verb+ffmpeg -i output.mp4 -vf scale=-1:-1 out.mp4+
         \item Un fichier d'entrée vide.
-        %\verb+ffmpeg -i empty.mp4 out.mp4+
     \end{enumerate}
     \end{enumerate}
 \section*{Exercice 2 : tests de performance}
