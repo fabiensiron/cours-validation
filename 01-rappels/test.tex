@@ -55,8 +55,9 @@
     de type $I \rightarrow O$ (on suppose que la fonction termine).
     Un test est défini par un tuple $t = (i,o_{attendu},P)$ tel que
     \begin{itemize}
-      \item $i \in I$ et $o \in O$
-      \item Si $P(i) = o_{attendu}$, alors le test passe, sinon il échoue.
+      \item $i \in I$ et $o_{attendu} \in O$ sont respectivement les entrées et sorties attendues.
+      \item Le test est valide si $P(i) = o_{attendu}$.
+      \item Le test est invalide sinon.
     \end{itemize}
   \end{block}
 \end{frame}
@@ -64,30 +65,118 @@
 \begin{frame}[fragile]{Principes}
   Les grands principes du test, selon J.P. Pradat-Peyre:
   \begin{itemize}
-  \item \alert{\bf Principe 1}: les tests montrent la présence de défaut.
+  \item \alert{\bf Principe 1}: les tests montrent la présence de défaut, pas leur absence.
     \only<1>{
     \begin{itemize}
     \item[$\triangleright$] On cherche à démontrer la présence de défauts.
     \item[$\triangleright$] Si aucun défaut n'est découvert, cela ne
       démontre pas qu'il n'en existe pas.
     \end{itemize}} \pause
-  \item \alert{\bf Principe 2}: les tests exhaustifs sont impossibles.
+  \item \alert{\bf Principe 2}: les tests exhaustifs sont pragmatiquement impossibles.
     \only<2>{
       \begin{itemize}
-        \item[$\triangleright$] Combinatoire et tralala \ldots
+      \item[$\triangleright$] La combinatoire est souvent très importante.
+      \item[$\triangleright$] Une simple addition sur $32$ bits nécessite plus de $4$ milliards
+        de tests \ldots
     \end{itemize}}\pause
-  \item \alert{\bf Principe 3}: tester le plus tôt possible. \pause
-  \item \alert{\bf Principe 4}: les défauts sont souvent regroupés. \pause
-  \item \alert{\bf Principe 5}: le ``paradoxe du pesticide''. \pause
-  \item \alert{\bf Principe 6}: les tests dépendent du contexte. \pause
-  \item \alert{\bf Principe 7}: l'illusion de l'absence de défaut. \pause
+  \item \alert{\bf Principe 3}: tester le plus tôt possible.
+    \only<3> {
+      \begin{itemize}
+      \item[$\triangleright$] Plus un bug est trouvé tardivement, plus le fixe est complexe.
+      \item[$\triangleright$] Plus un bug est trouvé tardivement, plus l'impact est couteux.
+      \end{itemize}}\pause
+  \item \alert{\bf Principe 4}: les défauts sont souvent regroupés.
+    \only<4> {
+      \begin{itemize}
+      \item[$\triangleright$] Certains composants sont plus complexes que d'autres.
+      \end{itemize}}\pause
+  \item \alert{\bf Principe 5}: le ``paradoxe du pesticide''.
+    \only<5>{
+      \begin{itemize}
+      \item[$\triangleright$] Une même série de tests ne permettront plus, à terme,
+        de découvrir de nouveaux tests.
+      \end{itemize}}\pause
+  \item \alert{\bf Principe 6}: les tests dépendent du contexte.
+    \only<6>{
+      \begin{itemize}
+      \item[$\triangleright$] Une mauvaise modélisation de l'environnement de test
+        peut rendre un test inutile.
+      \end{itemize}}\pause
+  \item \alert{\bf Principe 7}: l'illusion de l'absence de défaut.
+    \only<7>{
+      \begin{itemize}
+        \item[$\triangleright$] Les défauts peuvent rester cachés longtemps s'ils
+          ne sont pas détectés.
+    \end{itemize}}\pause
   \end{itemize}
 \end{frame}
 
 \section{Le cycle de vie du test}
 
-\begin{frame}[fragile]{Cycle de vie global}
-  TODO
+\begin{frame}[fragile]{Cycle de vie}
+  \begin{figure}
+    \centering
+    \hspace{-2.8em}
+  \begin{tikzpicture}[]
+    \node[mrect, fill=hanblue,text=white](spec) {Spécification};
+    \node[mrect, fill=hanblue,text=white](obj) [right=2.5em of spec] {Objectif de test};
+    \node[mrect, fill=hanblue,text=white, visible on=<2->](case) [right=2.5em of obj] {Cas de test};
+    \node[mrect, fill=hanblue,text=white, visible on=<3->](result) [right=2.5em of case] {Résultat de test};
+    \node[mrect, fill=hanblue,text=white, visible on=<4->](verdict) [right=2.5em of result] {Verdict du test};
+
+    \path[ultra thick,-stealth] (spec.north) edge[bend left=40] node[midway,above] {\bf Sélection} (obj.north);
+    \path[ultra thick,-stealth, visible on=<2->] (obj.north) edge[bend left=40] node[midway,above]
+         {\bf Génération} (case.north);
+    \path[ultra thick,-stealth, visible on=<3->] (case.north) edge[bend left=40] node[midway,above]
+         {\bf Exécution} (result.north);
+    \path[ultra thick,-stealth, visible on=<4->] (result.north) edge[bend left=40] node[midway,above]
+         {\bf Oracle} (verdict.north);
+  \end{tikzpicture}
+  \end{figure}
+  \begin{enumerate}
+  \item La \alert{\bf sélection} permet d'identifier des \alert{\bf objectifs de test} issus de la
+    \alert{\bf spécification}. \pause
+  \item La \alert{\bf génération} permet de concevoir un \alert{\bf cas de test} issu d'un
+    \alert{\bf objectif de test}. \pause
+  \item \alert{\bf L'exécution} permet de générer un \alert{\bf résultat de test} (e.g., une trace)
+    issu d'un \alert{\bf cas de test}. \pause
+  \item Un \alert{\bf oracle} permet de produire un \alert{\bf verdict du test} en se basant sur
+    le \alert{\bf verdict}, ainsi que le \alert{\bf cas de test}.
+  \end{enumerate}
+
+\end{frame}
+
+\begin{frame}[fragile]{Cycle de vie: cas et objectif test}   \metroset{block=fill}
+\begin{block}{Définition: Objectif de test} % ISTQB
+  Une raison ou un but pour concevoir et exécuter un test.
+\end{block}
+
+\begin{block}{Définition: Cas de test} % ISTQB
+  Un ensemble de valeurs d'entrées, de pré et postcondition d'exécution, de résultats
+  attendus, élaborés pour un objectif ou une condition de test particulier, comme
+  l'exécution d'un chemin précis d'un programme ou la vérification de la conformité
+  à une exigence spécifique.
+\end{block}
+\vspace{2em}
+Un cas de test contient systématiquement:
+\begin{itemize}
+  \item Un préambule d'exécution;
+  \item Un ensemble de valeurs d'entrées;
+  \item Un ensemble d'étapes d'exécution;
+  \item Les résultats attendus.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Cycle de vie: oracle}   \metroset{block=fill}
+  \begin{block}{Définition: Oracles} % ISTQB
+    Une source permettant de déterminer les résultats attendus afin de les comparer
+    avec les résultats réels du logiciel en cours de test.
+  \end{block}
+
+\end{frame}
+
+\begin{frame}[fragile]{Cycle de vie: problème de l'oracle}
+\textit{TODO}
 \end{frame}
 
 \section{Types et catégories de tests}
@@ -126,6 +215,39 @@
 \end{frame}
 
 \subsection{Stratégies de test}
+
+\begin{frame}[fragile]{Stratégies de Test}
+  \tdplotsetmaincoords{70}{110}
+  \begin{tikzpicture}[]
+    \draw[thick,->] (0,0,0) -- (5,0,0) node[anchor=north west]{Accessibilité};
+    \draw[ultra thick,color=deepcarrotorange,->] (0,0,0) -- (0,5,0) node[anchor=north west]{\textbf{Stratégie}};
+    \draw[thick,->] (0,0,0) -- (0,0,7) node[anchor=east]{Caractéristiques};
+
+    % accessibilité
+    \draw (2,-0.1,0) -- (2,0.1,0)
+      node[anchor=south,align=center]{Fonctionnel\\\textit{Boîte noire}};
+    \draw (4,-0.1,0) -- (4,0.1,0)
+      node[anchor=south,align=center]{Structurel\\\textit{Boîte blanche}};
+
+    % stratégie
+    \draw[ultra thick,color=deepcarrotorange] (0.1,1.5,0) -- (-0.1,1.5,0)
+      node[color=deepcarrotorange,anchor=east]{\textbf{Unitaire}};
+    \draw[ultra thick,color=deepcarrotorange] (0.1,3,0) -- (-0.1,3,0)
+      node[color=deepcarrotorange,anchor=east]{\textbf{Intégration}};
+    \draw[ultra thick,color=deepcarrotorange] (0.1,4.5,0) -- (-0.1,4.5,0)
+      node[color=deepcarrotorange,anchor=east]{\textbf{Systèmes}};
+
+    % caractéristiques
+    \draw (-0.1,0,1.5) -- (0.1,0,1.5)
+      node[anchor=west]{Conformité};
+    \draw (-0.1,0,3) -- (0.1,0,3)
+      node[anchor=west]{Robustesse};
+    \draw (-0.1,0,4.5) -- (0.1,0,4.5)
+      node[anchor=west]{Performance};
+    \draw (-0.1,0,6) -- (0.1,0,6)
+      node[anchor=west]{Sécurité};
+  \end{tikzpicture} \\
+\end{frame}
 
 \begin{frame}[fragile]{Stratégies de test: retour au cycle en V}
     \begin{figure}
@@ -166,7 +288,19 @@
 \begin{frame}[fragile]{Stratégies de test: Tests unitaires}
   \begin{columns}
   \column{0.5\textwidth}
-  {\it TODO}
+  Tests unitaires:
+  \begin{itemize}
+    \item Test d'un composant unique
+    \item Basé sur la conception (voire l'architecture) mais aussi
+      souvent sur le code, donc en boîte blanche.
+    \item Nécessite souvent:
+      \begin{itemize}
+        \item[$\triangleright$] Une procédure de test, permettant de piloter
+          le composant pour permettre le test (pré et postcondition).
+        \item[$\triangleright$] Des bouchons ou \textit{stubs} pour simuler
+          ou abstraire certaines fonctions ou sous composants.
+      \end{itemize}
+  \end{itemize}
 
   \column{0.5\textwidth}
   \begin{figure}
@@ -195,7 +329,11 @@
 \begin{frame}[fragile]{Stratégies de test: Tests d'intégration}
   \begin{columns}
     \column{0.5\textwidth}
-    {\it TODO}
+    Tests d'intégration:
+    \begin{itemize}
+      \item Test de l'intégration entre composants
+      \item Essentiellement basé sur l'architecture.
+    \end{itemize}
 
     \column{0.5\textwidth}
     \begin{figure}
@@ -221,11 +359,21 @@
 
 \end{frame}
 
-\begin{frame}[fragile]{Stratégies de test: Tests de validation}
-  {\it TODO}
+\begin{frame}[fragile]{Stratégies de test: Tests systèmes}
   \begin{columns}
     \column{0.5\textwidth}
-    {\it TODO}
+    Tests systèmes:
+    \begin{itemize}
+    \item Test du système global:
+      \begin{itemize}
+        \item[$\triangleright$] On cherche à valider un produit.
+        \item[$\triangleright$] Souvent finalisé par des tests
+          d'acceptation (ou de \textit{recette}) symbolisant la
+          validation des clients.
+      \end{itemize}
+    \item Essentiellement basé sur la spécification globale.
+    \item Test effectué souvent en boîte noire.
+    \end{itemize}
 
     \column{0.5\textwidth}
     \begin{figure}
@@ -253,6 +401,39 @@
 
 \subsection{Accessibilité des tests}
 
+\begin{frame}[fragile]{Accessibilité des Tests}
+  \tdplotsetmaincoords{70}{110}
+  \begin{tikzpicture}[]
+    \draw[ultra thick, color=deepcarrotorange,->] (0,0,0) -- (5,0,0) node[anchor=north west]{\textbf{Accessibilité}};
+    \draw[thick,->] (0,0,0) -- (0,5,0) node[anchor=north west]{Stratégie};
+    \draw[thick,->] (0,0,0) -- (0,0,7) node[anchor=east]{Caractéristiques};
+
+    % accessibilité
+    \draw[ultra thick, color=deepcarrotorange] (1.7,-0.1,0) -- (1.7,0.1,0)
+      node[anchor=south,align=center]{\textbf{Fonctionnel}\\\textbf{Boîte noire}};
+    \draw[ultra thick, color=deepcarrotorange] (4,-0.1,0) -- (4,0.1,0)
+      node[anchor=south,align=center]{\textbf{Structurel}\\\textbf{Boîte blanche}};
+
+    % stratégie
+    \draw (0.1,1.5,0) -- (-0.1,1.5,0)
+      node[anchor=east]{Unitaire};
+    \draw (0.1,3,0) -- (-0.1,3,0)
+      node[anchor=east]{Intégration};
+    \draw (0.1,4.5,0) -- (-0.1,4.5,0)
+      node[anchor=east]{Systèmes};
+
+    % caractéristiques
+    \draw (-0.1,0,1.5) -- (0.1,0,1.5)
+      node[anchor=west]{Conformité};
+    \draw (-0.1,0,3) -- (0.1,0,3)
+      node[anchor=west]{Robustesse};
+    \draw (-0.1,0,4.5) -- (0.1,0,4.5)
+      node[anchor=west]{Performance};
+    \draw (-0.1,0,6) -- (0.1,0,6)
+      node[anchor=west]{Sécurité};
+  \end{tikzpicture} \\
+\end{frame}
+
 \begin{frame}[fragile]{Accessibilité: tests en boîte noire} \metroset{block=fill}
   \begin{figure}
     \centering
@@ -273,6 +454,14 @@
     \node[](l1) [above=0cm of f1] {\textit{Black-box}};
   \end{tikzpicture}
   \end{figure}
+  Les tests en boîte noire permettent:
+  \begin{itemize}
+    \item De sélectionner des tests en se basant uniquement sur des élements
+      de spécification.
+    \item D'éviter les biais liés à l'implémentation.
+    \item De tester la conception du logiciel, sans avoir une implémentation complète.
+    \item De tester un logiciel en étant robuste au changement d'implémentation.
+  \end{itemize}
 \end{frame}
 
 \begin{frame}[fragile]{Accessibilité: tests en blanche} \metroset{block=fill}
@@ -319,24 +508,89 @@
     \node[](l2) [below=0cm of f2] {\textit{White-box}};
   \end{tikzpicture}
   \end{figure}
+  Les tests en boîte blanche permettent:
+  \begin{itemize}
+    \item De sélectionner des tests en se basant aussi sur la structure du
+      programme.
+    \item De capturer les comportements non homogènes issus de l'implémentation.
+  \end{itemize}
 \end{frame}
 
 
-\subsection{Caractéristiques des tests}
+\subsection{Caractéristiques de test}
+
+\begin{frame}[fragile]{Caractéristiques de test}
+  \tdplotsetmaincoords{70}{110}
+  \begin{tikzpicture}[]
+    \draw[thick,->] (0,0,0) -- (5,0,0) node[anchor=north west]{Accessibilité};
+    \draw[thick,->] (0,0,0) -- (0,5,0) node[anchor=north west]{Stratégie};
+    \draw[ultra thick,color=deepcarrotorange,->] (0,0,0) -- (0,0,7) node[anchor=east]{\textbf{Caractéristiques}};
+
+    % accessibilité
+    \draw (2,-0.1,0) -- (2,0.1,0)
+      node[anchor=south,align=center]{Fonctionnel\\\textit{Boîte noire}};
+    \draw (4,-0.1,0) -- (4,0.1,0)
+      node[anchor=south,align=center]{Structurel\\\textit{Boîte blanche}};
+
+    % stratégie
+    \draw (0.1,1.5,0) -- (-0.1,1.5,0)
+      node[anchor=east]{Unitaire};
+    \draw (0.1,3,0) -- (-0.1,3,0)
+      node[anchor=east]{Intégration};
+    \draw (0.1,4.5,0) -- (-0.1,4.5,0)
+      node[anchor=east]{Systèmes};
+
+    % caractéristiques
+    \draw[ultra thick, color=deepcarrotorange] (-0.1,0,1.5) -- (0.1,0,1.5)
+      node[anchor=west]{\textbf{Conformité}};
+    \draw[ultra thick, color=deepcarrotorange] (-0.1,0,3) -- (0.1,0,3)
+      node[anchor=west]{\textbf{Robustesse}};
+    \draw[ultra thick, color=deepcarrotorange] (-0.1,0,4.5) -- (0.1,0,4.5)
+      node[anchor=west]{\textbf{Performance}};
+    \draw[ultra thick, color=deepcarrotorange] (-0.1,0,6) -- (0.1,0,6)
+      node[anchor=west]{\textbf{Sécurité}};
+  \end{tikzpicture} \\
+\end{frame}
 
 \begin{frame}[fragile]{Caractéristiques: conformité} \metroset{block=fill}
-  {\it TODO}
+  Les tests de conformité assurent:
+  \begin{itemize}
+    \item Une adéquation des fonctions
+    \item La fidelité des résultats
+    \item Une conformité aux exigences
+      fonctionnelles
+  \end{itemize}
+  {\it TODO: illustrer}
 \end{frame}
 
 \begin{frame}[fragile]{Caractéristiques: robustesse} \metroset{block=fill}
+  Les tests de robustesse assurent:
+  \begin{itemize}
+  \item la maturité du logiciel
+  \item la résistance aux pannes
+  \item la résilience à la charge
+  \end{itemize}
+
   {\it TODO}
 \end{frame}
 
 \begin{frame}[fragile]{Caractéristiques: performance} \metroset{block=fill}
+  Les tests de performance assurent:
+  \begin{itemize}
+  \item un temps de réponse raisonnable
+  \item une limite sur l'utilisation de ressource (mémoire \ldots)
+  \end{itemize}
+
   {\it TODO}
 \end{frame}
 
 \begin{frame}[fragile]{Caractéristiques: sécurité} \metroset{block=fill}
+  Les tests de sécurité assurent:
+  \begin{itemize}
+  \item l'absence de vulnérabilité
+  \item la résilience aux attaques
+  \end{itemize}
+
   {\it TODO}
 \end{frame}
 
