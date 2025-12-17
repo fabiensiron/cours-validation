@@ -164,7 +164,13 @@
   \item[$\triangleright$] Une solution très simple : factoriser les
     cas de tests présentants des comportements homogènes.
   \end{itemize}
+  \alert{ \bf Hypothèse}: tous les éléments d'une
+  partition doivent réagir de la même façon au test.
 
+\end{frame}
+
+\begin{frame}[fragile]{Partionnement} \metroset{block=fill}
+  \uncover<1->{
   \begin{block}{Définition: partitions}
     Considérons un paramètre $p$ de domaine $D$. Un partitionnement
     de $D$ est un ensemble $\{D_1,\,D_2\,\ldots D_n\}$ tel que:
@@ -172,10 +178,16 @@
     \item $D_i \subseteq D$.
     \item Pour $i \neq j$, $D_i$ et $D_j$ sont \textit{disjoints}.
     \item $\{D_1,\,D_2,\,\ldots D_n\}$ est \textit{complet}.
+    \item On suppose que toute partition $D_i$ est \textit{homogène}.
     \end{enumerate}
-  \end{block}
-  \alert{ \bf Hypothèse}: Tous les éléments de $D_i$ doivent
-  réagir de la même façon au test.
+  \end{block} }
+  \uncover<2-> {
+  \begin{block}{Définition: homogénéité d'une partition}
+    Une partition $D_i$ est dites homogène si un membre $x \in D_i$
+    peut être substitué à un autre sans modification du jugement du test.
+  \end{block} }
+%  \alert{ \bf Hypothèse}: Tous les éléments de $D_i$ doivent
+%  réagir de la même façon au test.
 
 \end{frame}
 
@@ -279,18 +291,22 @@
 \end{frame}
 
 \begin{frame}[fragile]{Partionnement : avantages et limitations} \metroset{block=fill}
-  Avantages:
+  \textbf{Avantages}:
   \begin{itemize}
   \item Fonctionne assez bien sur des plages de valeurs (e.g., numériques)
   \item Permet de réduire un cardinal à son nombre de partitions
   \end{itemize}
   \vspace{1em}
-  Désavantages:
+  \textbf{Désavantages}:
   \begin{itemize}
   \item Ne fonctionne généralement pas dans le cas de types énumérés
     (e.g., modes de fonctionnement)
   \item Ne permet pas toujours (en se basant sur la spécification)
     d'identifier des partitions liées à un traitement spécifique interne.
+    \begin{itemize}
+      \item[$\triangleright$] Une heuristique très souvent utilisée est de
+        traiter séparément les valeurs \textit{limites} des partitions.
+    \end{itemize}
   \end{itemize}
 \end{frame}
 
@@ -308,7 +324,7 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}[fragile]{Analyse aux limites} \metroset{block=fill}
+\begin{frame}[fragile]{Analyse aux limites: définitions} \metroset{block=fill}
   \begin{block}{Définition: limites}
     Considérons un paramètre $p$ de domaine $D$. Si $D$ est ordonné,
     alors on rajoute alors deux partitions $D_{min}$ et $D_{max}$ tel que :
@@ -325,7 +341,210 @@
   \end{itemize}
 \end{frame}
 
-\section{Réduction combinatoire}
+\begin{frame}[fragile]{Analyse aux limites: intégration au partionnement} \metroset{block=fill}
+  Considérons que le domaine $D$ d'une entrée $i$ peut être
+  décomposée en \alert{ \bf partitions} présentants des comportements
+  homogènes, \textbf{sauf pour les cas limites}. La procédure est la suivante :
+
+  \begin{enumerate}
+  \visible<1->{\item Identifier les partitions}
+  \visible<2->{\item Découper le domaine d'entrée par partition (et identifier les cas erronés)}
+  \visible<3->{\item \bf Identifier les limites de chacune des partitions}
+  \visible<4->{\item \bf Extraire une valeur par partition (blanc), ainsi que les valeurs limites (noir)}
+  \end{enumerate}
+  \begin{figure}
+    \centering
+    \begin{tikzpicture}[scale=0.8]
+      \filldraw[color=gray!80, fill=lightgray, very thick]
+        (0, 0) ellipse (4cm and 2cm);
+
+      \filldraw[color=red!80, fill=red!50, very thick]
+        (-3.5,-0.2) circle (0.3) node {$3$};
+      \filldraw[color=red!80, fill=red!50, very thick]
+        (-3.0,0.6) circle (0.3) node {$2$};
+      \filldraw[color=red!80, fill=red!50, very thick]
+        (-2.3,1.2) circle (0.3) node {$1$};
+
+      \filldraw[color=green!90, fill=green!30, very thick]
+        (-2.2,-1) circle (0.3) node {$5$};
+      \filldraw[color=green!90, fill=green!30, very thick]
+        (-2,0) circle (0.3) node {$7$};
+      \filldraw[color=green!90, fill=green!30, very thick]
+        (-1.4,1) circle (0.3) node {$9$};
+      \filldraw[color=green!90, fill=green!30, very thick]
+        (-1.0,0) circle (0.3) node {$6$};
+      \filldraw[color=green!90, fill=green!30, very thick]
+        (-1.2,-1) circle (0.3) node {$8$};
+      \filldraw[color=green!90, fill=green!30, very thick]
+        (-0.2,-0.5) circle (0.3) node {$4$};
+      \filldraw[color=green!90, fill=green!30, very thick]
+        (0,-1.5) circle (0.3) node {$10$};
+
+      \filldraw[color=orange!80, fill=orange!50, very thick]
+        (0.9,-1) circle (0.3) node {$13$};
+      \filldraw[color=orange!80, fill=orange!50, very thick]
+        (0.5,0.2) circle (0.3) node {$15$};
+      \filldraw[color=orange!80, fill=orange!50, very thick]
+        (-0.3,1) circle (0.3) node {$17$};
+      \filldraw[color=orange!80, fill=orange!50, very thick]
+        (1.6,0.2) circle (0.3) node {$14$};
+      \filldraw[color=orange!80, fill=orange!50, very thick]
+        (1.0,1) circle (0.3) node {$16$};
+      \filldraw[color=orange!80, fill=orange!50, very thick]
+        (2.7,0.2) circle (0.3) node {$11$};
+      \filldraw[color=orange!80, fill=orange!50, very thick]
+        (2.2,1) circle (0.3) node {$12$};
+
+      \filldraw[color=blue!80, fill=blue!50, very thick]
+        (2.8,-0.7) circle (0.3) node {$19$};
+      \filldraw[color=blue!80, fill=blue!50, very thick]
+        (1.9,-1.2) circle (0.3) node {$18$};
+
+      \only<2->{
+      \draw[color=gray, very thick]
+        (-3.5,-1) .. controls (-2.5,0) and (-2,0.5) .. (-1.7,1.8);
+      \draw[color=gray, very thick]
+        (0.6,-2.0) .. controls (0.7,0) and (-1.2,0.7) .. (-1.0,1.9);
+      \draw[color=gray, very thick]
+        (1.5,-1.9) .. controls (1,-1.0) and (1.5,0) .. (4.0,-0.3);
+      }
+
+      \only<2->{
+      \draw[color=gray, very thick] (-3, -0.5) -- (-4.0, -0);
+      \draw[color=gray, very thick] (-2.5, 0) -- (-3.8, 0.7);
+      \draw[color=gray, very thick] (-2.1, 0.6) -- (-3.2, 1.2);
+
+      \draw[color=gray, very thick] (2.6, -1.5) -- (1.6, -0.7);
+      \draw[color=gray, very thick] (3.3, -1.2) -- (2.2, -0.3);
+      }
+
+      \only<4->{
+      \draw[color=white, very thick]
+        (1.0,1) circle (0.3);
+      \draw[color=black!70, very thick]
+        (-3.5,-0.2) circle (0.3);
+      \draw[color=black!70, very thick]
+        (-2.3,1.2) circle (0.3);
+
+      \draw[color=white, very thick]
+        (-1.0,0) circle (0.3);
+      \draw[color=black!70, very thick]
+        (-0.2,-0.5) circle (0.3);
+      \draw[color=black!70, very thick]
+        (0,-1.5) circle (0.3);
+
+      \draw[color=white, very thick]
+        (-3.0,0.6) circle (0.3);
+      \draw[color=black!70, very thick]
+        (-0.3,1) circle (0.3);
+      \draw[color=black!70, very thick]
+        (2.7,0.2) circle (0.3);
+
+      \draw[color=white, very thick]
+        (1.9,-1.2) circle (0.3);
+      \draw[color=black!70, very thick]
+        (2.8,-0.7) circle (0.3);
+
+      }
+    \end{tikzpicture}
+    \label{Partitionnement du domaine $D$ pour l'entrée $i$}
+  \end{figure}
+
+\end{frame}
+
+\begin{frame}[fragile]{Analyse aux limites: exemple}
+\end{frame}
+
+\section{Réduction de combinatoire}
+
+\begin{frame}[fragile]{Réduction de combinatoire}
+  Comme dit précédement, les approches par partionnement ne fonctionnent
+  pas toujours, ou ne sont pas toujours suffisantes :
+  \begin{enumerate}
+    \item[$\triangleright$] L'hypothèse d'homogénéité n'est pas toujours vérifiable, ou
+      intrinséquement fausse (types énumérés).
+    \item[$\triangleright$] Le partionnement peut être possible, mais décompose un domaine
+      en un grand nombre de partitions.
+  \end{enumerate}
+
+  Une alternative est de se baser sur l'intéraction des variables:
+  \begin{itemize}
+    \item \textbf{Stratégie \textit{all-single}} : aucune intéraction entre paramètres (indépendance).
+    \item \textbf{Stratégie \textit{all-pairs} } (ou \textit{pairwise testing}) : intéraction entre au plus $2$ paramètres.
+    \item \textbf{Stratégie \textit{all-n}} (ou \textit{n-wise testing}) : intéraction entre au plus $n$ paramètres.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Réduction de combinatoire: \textit{all-single}}
+  Dans le cas simple où une variable est indépendante des autres, il suffit d'avoir un
+  ensemble de tests dans lequel chacune de ses valeurs (ou partitions) est traité.
+  \begin{itemize}
+  \item[$\triangleright$] Dans ce cas, la combinatoire est de l'ordre de $max(|D_1|,\, |D_2|,\, \ldots,\,|D_n| )$.
+  \end{itemize}
+
+  Pour construire nos tests, on tri les domaines par taille et on énumère les valeurs. En
+  supposant $|D_{i_1}| \ge |D_{i_2}| \ge \ldots |D_{i_n}|$, on a: \\
+  \begin{figure}
+    \centering
+  \begin{tabular}{c|c|c|c}
+    Paramètre $i_1$ & Paramètre $i_2$ & \ldots & Paramètre $i_n$ \\
+    \hline
+    $v_{i_1}^1$ & $v_{i_2}^1$ & \ldots & $v_{i_n}^1$ \\
+    $v_{i_1}^2$ & $v_{i_2}^2$ & \ldots & $v_{i_n}^1$ \\
+    \ldots  & \ldots & \ldots & \ldots \\
+    $v_{i_1}^l$ & $v_{i_2}^l$ & \ldots & $v_{i_n}^1$ \\
+    $v_{i_1}^{l + 1}$ & $v_{i_2}^1$ & \ldots & $v_{i_n}^1$ \\
+    \ldots  & \ldots & \ldots & \ldots \\
+    $v_{i_1}^k$ & \ldots & \ldots & \ldots \\
+  \end{tabular}
+  \end{figure}
+\end{frame}
+
+\begin{frame}[fragile]{Réduction de combinatoire: \textit{all-pairs}}  \metroset{block=fill}
+  Cas plus compliqué où on considère que les variables sont dépendantes deux à deux
+  (e.g., opérateurs binaires d'un langage de programmation). Il faut avoir un
+  ensemble de tests dans lequel chacune des paires de valeurs (ou partitions) est traité.
+
+  \vspace{2em}
+  Ce problème est une instance d'un tableau de couverture ou \textit{covering
+  array} (CA).
+  \begin{block}{Définition: Covering Array}
+    Un \textit{$t$-Covering Array} (CA) est un tuple $CA(N;\,t,\,k,\,v)$ définissant une matrice
+    $N \times k$ tel que pour toute sélection de $t$ colonnes dans $k$, tous
+    les $v^t$ tuples sont définis au moins une fois.
+    (On peut généraliser à des valeurs hétérogènes entre colonnes.)
+  \end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Réduction de combinatoire: \textit{all-pairs}}  \metroset{block=fill}
+  L'algorithme clé pour résoudre le problème des $t$-\textit{Covering Arrays} est l'algorithme
+  \textit{In-Parameter-Order} (ou IPO).
+
+  \vspace{2em}
+
+  \begin{algorithmic}[1]
+    \Procedure{IPO}{$CA(N;\,t,\,k,\,v)$}
+      \State $\mathcal{M} \gets $ \textit{cross-product} des $t$ premières colonnes
+      \For{$i \gets t,\,\ldots,\,k$}
+        \State \textit{/* 1. Extension Horizontale */}
+        \ForAll{$row$}
+          \State $v \gets$ choisir une valeur pour maximiser la couverture
+          \State $\mathcal{M}[row][i] \gets v$
+          %\If{tous les tuples sont couverts} 
+          %\EndIf
+        \EndFor
+        \State \textit{/* 2. Extension Verticale */}
+        \ForAll{tuple non couvert}
+          \State Ajouter une ligne couvrant le tuple manquant
+        \EndFor
+      %\State $\pi \gets []$            \Comment{Chemin partiel symbolique}
+      %\State $\mathcal{T} \gets \emptyset$  \Comment{Cas de test générés}
+      \EndFor
+    \EndProcedure
+  \end{algorithmic}
+
+\end{frame}
+
 \section{Techniques orientées logiques et états}
 \section{Bilan}
 
