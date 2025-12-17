@@ -18,15 +18,8 @@ This course introduces techniques and tools for validating software. Topics incl
 ```
 software-validation-lecture/
 │
-├── 00-introduction/ # Introduction lecture
-├── 01-rappels/ # Lecture about general testing concepts
-├── 02-fonctionnel/ # Lecture about functional testing (aka *Black-Box* testing)
-├── 03-structurel/ # Lecture about structural testing (aka *White-Box* testing)
-├── 04-generation-auto/ # Lecture about automatic testing generation
-├── 05-generation-aleatoire/ # Lecture about random testing generation
-├── 06-interpretation-abstraite/ # Lecture on abstract interpretation
-├── 07-model-checking/ # Lecture on model-checking
-├── pkgs/ # Global latex packages
+├── lectures/ # Lecture materials and slides
+├── practicals/ # Practicals materials and subjects
 ```
 
 ## 🚀 Build the slides

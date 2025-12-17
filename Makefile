@@ -1,27 +1,13 @@
-LECTURES=00-introduction/introduction.pdf \
-         01-rappels/test.pdf \
-         02-fonctionnel/fonctionnel.pdf \
-         03-structurel/structurel.pdf \
-         04-generation-auto/auto.pdf \
-         05-generation-aleatoire/aleatoire.pdf \
-         06-interpretation-abstraite/abstrait.pdf \
-         07-distribution/distributed.pdf \
-         08-ia/ia.pdf
 
-all: $(LECTURES)
+all: practicals lectures
 
-%.pdf: %.tex %.bib
-	$(MAKE) -C $(dir $@)
+.PHONY: practicals lectures distclean
 
-SUBDIRS=$(dir $(LECTURES))
-SUBDIRSCLEAN=$(addsuffix clean,$(SUBDIRS))
+practicals:
+	$(MAKE) -C practicals
 
-.PHONY: clean
+lectures:
+	$(MAKE) -C lectures
 
-clean: $(SUBDIRSCLEAN)
-
-%clean: %
-	$(MAKE) -C $< clean
-
-distclean: clean
-	$(RM) -f $(LECTURES)
+distclean:
+	$(MAKE) -C practicals distclean && $(MAKE) -C lectures distclean

@@ -1,4 +1,4 @@
-PAPERNAME = aleatoire
+PAPERNAME = model_checking
 LATEXMK ?= latexmk
 VIEWER ?= xdg-open
 

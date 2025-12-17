@@ -1,0 +1,225 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[top = 2.5cm, bottom = 2.5cm, left = 2.5cm, right = 2.5cm]{geometry} 
+\usepackage{multirow} % Multirow is for tables with multiple rows within one cell.
+\usepackage{booktabs} % For even nicer tables.
+\usepackage{graphicx} 
+\usepackage{setspace}
+\usepackage{array}
+\setlength{\parindent}{0in}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{amsfonts}
+\usepackage{url}
+\usepackage{pifont}% http://ctan.org/pkg/pifont
+\newcommand{\cmark}{\ding{51}}%
+
+
+\pagestyle{fancy} % With this command we can customize the header style.
+\fancyhf{} % This makes sure we do not have other information in our header or footer.
+\lhead{\footnotesize Test \& Validation 2025 : TP 1}% \lhead puts text in the top left corner. \footnotesize sets our font to a smaller size.
+%\rhead works just like \lhead (you can also use \chead)
+\rhead{\footnotesize F. Siron \& C. Vigourt} %<---- Fill in your lastnames.
+% Similar commands work for the footer (\lfoot, \cfoot and \rfoot).
+% We want to put our page number in the center.
+\cfoot{\footnotesize \thepage} 
+\newif\ifcorrection \correctionfalse
+
+\newcommand{\nat}{\mathbb{N}^*}
+
+\title{TP-1}
+\author{fabiensiron }
+\date{November 2025}
+
+\begin{document}
+\thispagestyle{empty} % This command disables the header on the first page. 
+
+\begin{tabular}{>{\raggedleft\arraybackslash}p{15.5cm}} % This is a simple tabular environment to align your text nicely 
+{\large \bf Test \& Validation} \\
+{EPITA, GISTRE, Année 2025} \\
+\end{tabular}
+\\
+\begin{tabular}{p{15.5cm}}
+\hline % \hline produces horizontal lines.
+{\it Fabien Siron, Corentin Vigourt } \\
+{\it fabien.siron@epita.fr, corentin.vigourt@epita.fr }
+\\
+\end{tabular} % Our tabular environment ends here.
+
+\vspace*{0.3cm} % Now we want to add some vertical space in between the line and our title.
+
+\begin{center} % Everything within the center environment is centered.
+	{\Large \bf TP 1 - Tests sur FFmpeg
+ \ifcorrection  \textit{(Correction)} \fi } % <---- Don't forget to put in the right number
+	\vspace{2mm}
+	
+	{ 7 Novembre 2025 }
+        % YOUR NAMES GO HERE
+	%{\bf Name 1 (xx\%), Name 2 (xx\%) (\& Name 3 (xx\%))} % <---- Fill in your names here!
+		
+\end{center}  
+
+\vspace{0.4cm}
+
+{ \it Le rendu se fera par document texte ou équivalent sur Moodle. }
+
+\vspace{1em}
+
+Dans ce TP, nous allons explorer différentes
+\textbf{stratégies de test} pour un utilitaire bien connu : \texttt{FFmpeg}.
+\texttt{FFmpeg} est un projet open-source fournissant des outils
+et des bibliothèques permettant le traitement de fichiers audio
+et vidéo. Il permet de \textbf{lire}, \textbf{convertir}, \textbf{compresser}, \textbf{diffuser} et
+\textbf{manipuler} un grand nombre de formats multimédias.
+
+\vspace{1em}
+La forme générale d'une commande \texttt{FFmpeg} est la suivante: \\
+\verb+ffmpeg [input options] -i <input_file> [filtering options] <output_file>+.
+
+\section*{Exercice 1 : caractéristiques de test}
+Dans cet exercice, nous allons étudier deux caractéristiques de test
+souvent nécessaires : les \textbf{tests fonctionnels} et les \textbf{tests de robustesse}.
+Le but de l'exercice est d'identifier, pour chaque objectif de test, le \textbf{cas de test} (contenant la procédure) ainsi que \textbf{l'oracle} permettant d'établir un verdict sur résultat.
+
+\vspace{0.5em}
+Pour chaque question, vous devrez proposer au moins deux commandes:
+\begin{itemize}
+    \item une pour \textbf{lancer le test},
+    \item une autre pour \textbf{vérifier le résultat} (oracle).
+\end{itemize}
+Ces commandes peuvent utiliser des outils fournis par \verb+FFmpeg+, ou être intégrées dans un script. Enfin, pour cet exercice, la commande de génération d'un fichier mp4 de test est donné :
+\verb+ffmpeg -f lavfi -i nullsrc=s=1280x720 -filter_complex+\\ 
+\verb|"geq=random(1)*255:128:128;aevalsrc=-2+random(0)"|
+\verb+-t 5 output.mp4+
+
+\vspace{0.5em}
+\textbf{Questions} :
+\begin{enumerate}
+    \item \textbf{Tests fonctionnels.} Proposer au moins un test pour chacun des objectifs :
+    \begin{enumerate}
+        \item La conversion vidéo.
+        %\verb+ffmpeg -i output.mp4 output.avi+
+        \item L'extraction audio.
+        %\verb+ffmpeg -i output.mp4 -vn output.mp3+
+        \item Le redimensionnement vidéo.
+        %\verb+ffmpeg -i output.mp4 -vf scale=640:360 scale.mp4+
+    \end{enumerate}
+    %Valider le comportement avec l'utilitaire \verb+ffprobe+.
+    \item \textbf{Tests de robustesse.} Proposer au moins un test 
+    pour chacun des objectifs :
+    \begin{enumerate}
+        \item Un fichier d'entrée corrompu.
+        %\verb+ffmpeg -i broken.mp4 out.mp4+
+        \item Un fichier d'entrée inexistant.
+        %\verb+ffmpeg -i nofile.mp4 out.mp4+
+        \item Un paramètre de filtrage invalide.
+        %\verb+ffmpeg -i output.mp4 -vf scale=-1:-1 out.mp4+
+        \item Un fichier d'entrée vide.
+        %\verb+ffmpeg -i empty.mp4 out.mp4+
+    \end{enumerate}
+    \end{enumerate}
+\section*{Exercice 2 : tests de performance}
+Dans cet exercice, nous cherchons à mesurer la \textbf{stabilité de 
+l'algorithme de redimensionnement} utilisé par \texttt{FFmpeg}. 
+L'objectif est d'évaluer l'évolution de la consommation de ressources
+(cpu, mémoire) en fonction de la taille des images traitées.
+
+\vspace{0.5em}
+Pour faciliter cet exercice, l'utilisation de \textbf{Python} est vivement conseillé
+(mais tous les langages sont autorisés). Pour Python, les bibliothèques suivantes peuvent être utiles : \texttt{numpy}, \texttt{matplotlib}, \texttt{re} et  bien entendu \texttt{subprocess}.
+
+\vspace{0.5em}
+\textbf{Questions} :
+    \begin{enumerate}
+        \item \textbf{Benchmark.} Ecrire un script permettant de produire un \textbf{benchmark}
+        pour l'algorithme de redimensionnement :
+        \begin{itemize}
+            \item Le script doit exécuter plusieurs fois \verb+ffmpeg+ avec
+            des résolutions différentes (toujours en 16/9), en prenant une dizaine d'échantillons de largeur d'image entre 640 et 3840 pixels.
+            \item Pour chaque exécution, la commande doit être
+            similaire à la question 1c de l'exercice 1.
+            \item Utilisez l'option \verb+-benchmark+ pour mesurer la
+            consommation cpu et mémoire
+            \item Le script doit ensuite produire deux graphiques :
+            \begin{itemize}
+                \item l'évolution de l'usage cpu vis-à-vis du nombre
+                total de pixels de sortie ;
+                \item l'évolution de l'usage mémoire vis-à-vis du 
+                nombre total de pixels de sortie.
+            \end{itemize}
+            Commentez brièvement le comportement observé:
+            est-il linéaire, quadratique, autre ?
+        \end{itemize}
+        \item \textbf{Non-régression.} Nous voulons maintenant 
+        transformer ce script de
+        benchmark en un test de non-regression. Comment garantir
+        que la tendance du comportement observé reste inchangé d'une
+        version de \texttt{FFmpeg} à une autre ? \\
+        \textit{(Indice: mesurez la corrélation entre le nombre de
+        pixels et le temps d'exécution, par exemple à l'aide du 
+        coefficient de Pearson.)}
+    \end{enumerate}
+\vspace{6em}
+\begin{figure}[h]
+    \centering
+%    \includegraphics[width=0.5\linewidth]{}
+    \includegraphics[scale=0.5]{pathcrawler.png}
+%    \caption{Caption}
+%    \label{fig:placeholder}
+\end{figure}
+
+\newpage
+\section*{Exercice 3 : génération automatique de test}
+    Dans cet exercice, nous allons étudier un filtre élémentaire
+    de \texttt{FFmpeg} afin de produire automatiquement des cas
+    de test unitaires.
+    Nous nous concentrons sur la fonction \verb+negate_packed8+ de \verb+libavfilter/vf_negate.c+, utilisées pour inverser
+    la couleur des pixels. Pour comprendre le fonctionnement, voici la liste des paramètres :
+    \begin{itemize}
+        \item \verb+ssrc+ et \verb+sdst+: pointeurs vers les tableau de pixels.
+        \item \verb+slinesize+ et \verb+dlinesize+: nombre d'octets par ligne des images.
+        \item \verb+w+ et \verb+h+: largeur et hauteur de l'image en pixels.
+        \item \verb+step+: nombre de composantes par pixel (e.g.,
+        3 pour RGB, 4 pour RGBA)
+        \item \verb+components+: masque de bits indiquant quelles
+        composantes inverser.
+        \item \verb+max+: non utilisé.
+    \end{itemize}
+    \vspace{0.5em}
+    \textbf{Questions :}
+    \begin{enumerate}
+
+    \item \textbf{Préparation.}
+      \begin{itemize}
+          \item Isoler la fonction \verb+negate_packed8+ dans un
+          fichier auto-contenant (sans dépendances externes autres que la libc).
+           \item Créer une archive zip contenant le fichier et le
+    fournir à \verb+PathCrawler+, disponible à cette url : \url{http://pathcrawler-online.com:8080/}. Remplir les différents
+    champs puis sélectionner "\textit{Customize test parameters}".
+      \end{itemize}
+    \item \textbf{Image fixe d'un pixel}
+    \begin{itemize}
+        \item Dans un premier temps, considérons une image de taille
+        fixe de 1 pixel ($h = 1$ et $w = 1$) pour se concentrer sur
+        le corps des deux boucles. Quels domaines
+        de valeurs faut-il donner au variables et aux tableaux pour maximiser la couverture du corps des deux boucles ?
+        \item Examiner les prédicats de chemins de chaque test
+        (onglet \textit{Path Predicate}). Est-ce plus efficace que
+        de générer naïvement toutes les combinaisons possibles ?
+        Si oui, pourquoi ? Quantifier ce gain.
+       
+    \end{itemize}
+    \item \textbf{Images de petite taille}
+    \begin{itemize}
+        \item Considérons maintenant des images de taille variables. Nous prendrons des images de 0 à 4 pixels ($h \in [0, 2]$ et $w \in [0, 2]$). En gardant, les autres paramètres
+        de la question précédente, pourquoi cela ne fonctionne-t-il pas ?
+        \item Cela peut être corrigé en réduisant le domaine d'analyse
+        de \texttt{step}, en ne regardant que le cas RGB ou RGBA par exemple.
+        Dans notre cas, fixons \texttt{step} à 3 et \texttt{components} à 7 pour nous concentrer sur la couverture
+        des boucles. Est-ce plus efficace que de générer naïvement
+        toutes les combinaisons possibles pour $w$ et $h$ ?
+    \end{itemize}
+\end{enumerate}
+\end{document}

@@ -1,4 +1,4 @@
-PAPERNAME = fonctionnel
+PAPERNAME = static
 LATEXMK ?= latexmk
 VIEWER ?= xdg-open
 

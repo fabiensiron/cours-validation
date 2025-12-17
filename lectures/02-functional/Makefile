@@ -1,4 +1,4 @@
-PAPERNAME = distributed
+PAPERNAME = functional
 LATEXMK ?= latexmk
 VIEWER ?= xdg-open
 
